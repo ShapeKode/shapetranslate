@@ -424,6 +424,25 @@ final class TranslationDashboardListTable extends \WP_List_Table {
 	}
 
 	/**
+	 * Renders one language cell for a source post, as the table would.
+	 *
+	 * Used to answer an in-place translation request with the cell that
+	 * replaces the add button, so it looks exactly like a freshly loaded table.
+	 *
+	 * @param int    $source_post_id Source post identifier.
+	 * @param string $language_id    Language identifier.
+	 * @return string
+	 */
+	public function render_language_cell( $source_post_id, $language_id ) {
+		$item = array(
+			'source_post_id' => absint( $source_post_id ),
+			'translations'   => $this->translation_manager->get_translations( absint( $source_post_id ) ),
+		);
+
+		return (string) $this->column_default( $item, 'language_' . $language_id );
+	}
+
+	/**
 	 * Renders an existing translation status and edit action.
 	 *
 	 * @param WP_Post              $post     Translation post.

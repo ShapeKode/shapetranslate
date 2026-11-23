@@ -372,6 +372,14 @@
 							}
 						} ),
 						createElement( ToggleControl, {
+							label: __( 'Link every language to its home page', 'shapetranslate' ),
+							help: __( 'Instead of the translation of the page being read.', 'shapetranslate' ),
+							checked: !! attributes.forceHome,
+							onChange: function ( value ) {
+								setAttributes( { forceHome: value } );
+							}
+						} ),
+						createElement( ToggleControl, {
 							label: __( 'Hide languages the site has no content in', 'shapetranslate' ),
 							/*
 							 * The preview cannot show this working, because the rule

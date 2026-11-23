@@ -102,10 +102,17 @@ final class StringManager {
 			$input = wp_parse_args( $filtered, $input );
 		}
 
+		$identity = $this->validator->validate_identity( $input['group'], $input['key'] );
+
+		if ( is_wp_error( $identity ) ) {
+			return $identity;
+		}
+
 		$definition = $this->validator->validate_registration(
 			$input['group'],
 			$input['key'],
-			$input['original_string']
+			$input['original_string'],
+			self::get_format( $identity['string_group'], $identity['string_key'] )
 		);
 
 		if ( is_wp_error( $definition ) ) {
@@ -165,7 +172,7 @@ final class StringManager {
 		}
 
 		$string_id = self::generate_string_id( $identity['string_group'], $identity['string_key'] );
-		$original  = $this->safe_fallback( $fallback );
+		$original  = $this->safe_fallback( $fallback, self::get_format( $identity['string_group'], $identity['string_key'] ) );
 
 		if ( '' !== $original ) {
 			$registered_id = $this->register_string( $identity['string_group'], $identity['string_key'], $original );
@@ -253,7 +260,10 @@ final class StringManager {
 		foreach ( $definitions as $string_id => $definition ) {
 			$translation = GettextStrings::is_group( $definition['string_group'] )
 				? $this->validator->validate_gettext_translation( $submitted[ $string_id ], (string) $definition['original_string'] )
-				: $this->validator->validate_translation( $submitted[ $string_id ] );
+				: $this->validator->validate_translation(
+					$submitted[ $string_id ],
+					self::get_format( $definition['string_group'], $definition['string_key'] )
+				);
 
 			if ( is_wp_error( $translation ) ) {
 				return $translation;
@@ -343,13 +353,57 @@ final class StringManager {
 	}
 
 	/**
-	 * Sanitizes a fallback without turning invalid input into an error.
+	 * Returns the format a registered string is stored in.
 	 *
-	 * @param mixed $fallback Candidate fallback.
+	 * Every string is plain text unless its owner declares it HTML, which keeps
+	 * the markup `wp_kses_post()` allows in the original and its translations.
+	 *
+	 * @param string $group String group.
+	 * @param string $key   String key within the group.
+	 * @return string RegisteredStringValidator::FORMAT_TEXT or FORMAT_HTML.
+	 */
+	public static function get_format( $group, $key ) {
+		/**
+		 * Filters the format of one registered string.
+		 *
+		 * Return 'html' for a string whose original holds links or other
+		 * markup, such as a payment method description. Anything else keeps the
+		 * string plain text.
+		 *
+		 * @param string $format Format: 'text' or 'html'.
+		 * @param string $group  String group.
+		 * @param string $key    String key within the group.
+		 */
+		$format = apply_filters( 'shapetranslate_string_format', RegisteredStringValidator::FORMAT_TEXT, (string) $group, (string) $key );
+
+		return RegisteredStringValidator::FORMAT_HTML === $format
+			? RegisteredStringValidator::FORMAT_HTML
+			: RegisteredStringValidator::FORMAT_TEXT;
+	}
+
+	/**
+	 * Normalizes a value the way a string of the given format is stored.
+	 *
+	 * Callers compare the result with the value they hold: a value that changes
+	 * here would lose part of itself in the store and is better left as it is.
+	 *
+	 * @param mixed  $value  Candidate value.
+	 * @param string $format String format.
 	 * @return string
 	 */
-	private function safe_fallback( $fallback ) {
-		$value = $this->validator->validate_translation( $fallback );
+	public function normalize_value( $value, $format ) {
+		return is_scalar( $value ) ? $this->validator->sanitize_value( (string) $value, $format ) : '';
+	}
+
+	/**
+	 * Sanitizes a fallback without turning invalid input into an error.
+	 *
+	 * @param mixed  $fallback Candidate fallback.
+	 * @param string $format   String format.
+	 * @return string
+	 */
+	private function safe_fallback( $fallback, $format = RegisteredStringValidator::FORMAT_TEXT ) {
+		$value = $this->validator->validate_translation( $fallback, $format );
 
 		return is_wp_error( $value ) ? '' : $value;
 	}

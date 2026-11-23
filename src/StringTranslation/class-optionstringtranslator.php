@@ -25,8 +25,9 @@ defined( 'ABSPATH' ) || exit;
  * see the stored value, never a translation they would then save over the
  * original. Only arrays and scalars are walked, because replacing values inside
  * a shared object would leak a translation into every later read of it. And a
- * value that is not already plain text is passed through untouched, since the
- * string store would strip its markup in both directions.
+ * value the string store would alter is passed through untouched, since the
+ * store would strip its markup in both directions: plain text by default, or
+ * post-content HTML for a string declared through `shapetranslate_string_format`.
  */
 final class OptionStringTranslator {
 
@@ -224,9 +225,13 @@ final class OptionStringTranslator {
 			return $value;
 		}
 
+		// A key named exactly and matched by a pattern too is walked once, with both
+		// declarations: walking it twice would read a translation as the original.
+		$matched = array();
+
 		foreach ( $children as $name => $child ) {
 			if ( array_key_exists( $name, $value ) ) {
-				$value[ $name ] = $this->walk( $value[ $name ], $child, $group, $this->extend( $path, $name ) );
+				$matched[ $name ] = array_key_exists( $name, $matched ) ? $this->combine_keys( $matched[ $name ], $child ) : $child;
 
 				continue;
 			}
@@ -235,14 +240,36 @@ final class OptionStringTranslator {
 				continue;
 			}
 
-			foreach ( $value as $key => $item ) {
+			foreach ( array_keys( $value ) as $key ) {
 				if ( $this->matches( (string) $key, (string) $name ) ) {
-					$value[ $key ] = $this->walk( $item, $child, $group, $this->extend( $path, $key ) );
+					$matched[ $key ] = array_key_exists( $key, $matched ) ? $this->combine_keys( $matched[ $key ], $child ) : $child;
 				}
 			}
 		}
 
+		foreach ( $matched as $key => $child ) {
+			$value[ $key ] = $this->walk( $value[ $key ], $child, $group, $this->extend( $path, $key ) );
+		}
+
 		return $value;
+	}
+
+	/**
+	 * Combines two declarations that reach the same value.
+	 *
+	 * A declaration that stops at the value covers everything below it, so it
+	 * wins over one that names some of its keys.
+	 *
+	 * @param mixed $first  Declared keys.
+	 * @param mixed $second Declared keys.
+	 * @return mixed
+	 */
+	private function combine_keys( $first, $second ) {
+		if ( ! is_array( $first ) || empty( $first ) || ! is_array( $second ) || empty( $second ) ) {
+			return array();
+		}
+
+		return $this->merge_keys( $first, $second );
 	}
 
 	/**
@@ -264,13 +291,13 @@ final class OptionStringTranslator {
 			return $value;
 		}
 
-		$normalized = sanitize_textarea_field( wp_check_invalid_utf8( $value ) );
+		$key        = $this->string_key( $path );
+		$normalized = $this->strings->normalize_value( $value, StringManager::get_format( $group, $key ) );
 
 		if ( $normalized !== $original ) {
 			return $value;
 		}
 
-		$key        = $this->string_key( $path );
 		$translated = $this->strings->get_string( $group, $key, $value );
 
 		if ( ! $this->should_substitute( $path ) ) {

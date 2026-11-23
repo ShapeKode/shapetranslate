@@ -178,6 +178,23 @@ final class TermTranslationLifecycleModule implements ModuleInterface {
 			return $can_delete;
 		}
 
+		/**
+		 * Filters the terms a language may be removed together with.
+		 *
+		 * Terms listed here, such as the unused default category copy every
+		 * language receives, do not keep the language in use. Whoever lists a
+		 * term is responsible for removing it once the language is deleted.
+		 *
+		 * @param array<int, int> $term_taxonomy_ids Term-taxonomy identifiers in the language.
+		 * @param string          $language_id       Language being removed.
+		 */
+		$disposable = apply_filters( 'shapetranslate_language_disposable_terms', array(), (string) $language_id );
+		$disposable = is_array( $disposable ) ? array_unique( array_filter( array_map( 'absint', $disposable ) ) ) : array();
+
+		if ( count( $disposable ) >= $this->translation_manager->count_language_terms( $language_id ) ) {
+			return $can_delete;
+		}
+
 		return new WP_Error(
 			'language_in_use',
 			__( 'This language is assigned to terms and cannot be deleted.', 'shapetranslate' )

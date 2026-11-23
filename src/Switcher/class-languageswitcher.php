@@ -40,6 +40,9 @@ final class LanguageSwitcher {
 		'hide_current'         => false,
 		'hide_missing'         => false,
 
+		// Every language links to its own home page, not to the translation of the page being read.
+		'force_home'           => false,
+
 		/*
 		 * A language is offered where the visitor can read this content, and
 		 * elsewhere it points at its own home. Only a language the site has
@@ -163,6 +166,7 @@ final class LanguageSwitcher {
 			: self::DEFAULT_ARGS['unavailable_behavior'];
 		$args['hide_current']         = $this->normalize_boolean( $args['hide_current'] );
 		$args['hide_missing']         = $this->normalize_boolean( $args['hide_missing'] );
+		$args['force_home']           = $this->normalize_boolean( $args['force_home'] );
 		$args['show_flags']           = $this->normalize_boolean( $args['show_flags'] );
 		$args['toggle_flag_only']     = $this->normalize_boolean( $args['toggle_flag_only'] );
 		$args['show_disabled']        = $this->normalize_boolean( $args['show_disabled'] );
@@ -462,7 +466,14 @@ final class LanguageSwitcher {
 				continue;
 			}
 
-			$url       = $is_disabled ? '' : $this->resolve_item_url( $language_id, $preview_post_id );
+			if ( $is_disabled ) {
+				$url = '';
+			} elseif ( $args['force_home'] ) {
+				$url = $this->url_manager->get_language_home_url( $language_id );
+			} else {
+				$url = $this->resolve_item_url( $language_id, $preview_post_id );
+			}
+
 			$available = ! $is_disabled && '' !== $url;
 			$fallback  = false;
 

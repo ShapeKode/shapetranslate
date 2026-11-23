@@ -69,4 +69,12 @@ interface LanguageRepositoryInterface {
 	 * @return bool True when the order changed.
 	 */
 	public function move( $language_id, $direction );
+
+	/**
+	 * Puts the languages in the given order.
+	 *
+	 * @param array<int, string> $language_ids Every language identifier, in the new order.
+	 * @return bool True when the order changed.
+	 */
+	public function reorder( array $language_ids );
 }

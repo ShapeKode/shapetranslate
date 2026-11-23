@@ -363,6 +363,32 @@ final class LanguageManager {
 	}
 
 	/**
+	 * Puts the languages in the given order.
+	 *
+	 * @param array<int, string> $language_ids Every language identifier, in the new order.
+	 * @return true|WP_Error
+	 */
+	public function reorder( array $language_ids ) {
+		$ids = array_values( array_filter( array_map( 'strval', $language_ids ), 'strlen' ) );
+
+		if ( count( $ids ) !== count( $this->repository->all() ) ) {
+			return new WP_Error( 'invalid_order', __( 'The language order could not be saved. Reload the page and try again.', 'shapetranslate' ) );
+		}
+
+		foreach ( $ids as $language_id ) {
+			if ( null === $this->repository->find( $language_id ) ) {
+				return new WP_Error( 'invalid_order', __( 'The language order could not be saved. Reload the page and try again.', 'shapetranslate' ) );
+			}
+		}
+
+		if ( $this->repository->reorder( $ids ) ) {
+			do_action( 'shapetranslate_language_order_changed', $this->repository->all() );
+		}
+
+		return true;
+	}
+
+	/**
 	 * Gets the filtered default language identifier.
 	 *
 	 * @return string

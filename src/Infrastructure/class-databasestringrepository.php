@@ -164,17 +164,24 @@ final class DatabaseStringRepository implements StringRepositoryInterface {
 					)
 				);
 			} else {
-				$saved  = false !== $wpdb->insert(
-					self::strings_table(),
-					array(
-						'string_id'       => $string_id,
-						'string_group'    => $definition['string_group'],
-						'string_key'      => $definition['string_key'],
-						'original_string' => $definition['original_string'],
-						'created_at'      => $now,
-						'updated_at'      => $now,
-					),
-					array( '%s', '%s', '%s', '%s', '%s', '%s' )
+				/*
+				 * Two requests can register the same new string at once, each at
+				 * its shutdown, and the slower insert then collided with the row
+				 * the other had just written. IGNORE lets it step aside: it
+				 * affects no row, so only the request that created the string
+				 * reports it.
+				 */
+				$saved  = 1 === $wpdb->query(
+					$wpdb->prepare(
+						'INSERT IGNORE INTO %i (string_id, string_group, string_key, original_string, created_at, updated_at) VALUES (%s, %s, %s, %s, %s, %s)',
+						self::strings_table(),
+						$string_id,
+						$definition['string_group'],
+						$definition['string_key'],
+						$definition['original_string'],
+						$now,
+						$now
+					)
 				);
 				$record = array(
 					'string_id'       => $string_id,

@@ -151,6 +151,14 @@ final class StringTranslationModule implements ModuleInterface {
 			array(),
 			Assets::version( 'assets/css/admin.css' )
 		);
+
+		wp_enqueue_script(
+			'shapetranslate-admin',
+			SHAPETRANSLATE_URL . 'assets/js/admin.js',
+			array( 'jquery' ),
+			Assets::version( 'assets/js/admin.js' ),
+			true
+		);
 	}
 
 	/**
@@ -172,7 +180,13 @@ final class StringTranslationModule implements ModuleInterface {
 		$languages   = $table->get_languages();
 		$language_id = $args['language_id'];
 
-		echo '<div class="wrap shapetranslate-string-translation-page">';
+		printf(
+			'<div class="wrap shapetranslate-string-translation-page" data-unsaved-title="%1$s" data-unsaved-text="%2$s" data-unsaved-leave="%3$s" data-unsaved-stay="%4$s">',
+			esc_attr__( 'Leave without saving?', 'shapetranslate' ),
+			esc_attr__( 'Translations typed on this page are not saved yet. They will be lost if you leave it now.', 'shapetranslate' ),
+			esc_attr__( 'Leave without saving', 'shapetranslate' ),
+			esc_attr__( 'Stay on this page', 'shapetranslate' )
+		);
 		echo '<h1>' . esc_html__( 'String Translation', 'shapetranslate' ) . '</h1>';
 		$this->render_notice();
 

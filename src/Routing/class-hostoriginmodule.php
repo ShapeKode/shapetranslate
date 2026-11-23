@@ -77,6 +77,19 @@ final class HostOriginModule implements ModuleInterface {
 			add_filter( $filter, array( $this, 'filter_url' ), 20 );
 		}
 
+		/*
+		 * The URL filters above only reach what is built after they are added.
+		 * A plugin that keeps its asset base in a constant set while it loads,
+		 * and WordPress's own script base taken from site_url(), still point at
+		 * the site host. A classic script or stylesheet loads from there anyway,
+		 * but a browser refuses a module script from another origin that sends
+		 * no CORS header, and the plugin that owns it stops working. The final
+		 * address of every asset is therefore rewritten as it is printed.
+		 */
+		add_filter( 'script_loader_src', array( $this, 'filter_url' ), 20 );
+		add_filter( 'style_loader_src', array( $this, 'filter_url' ), 20 );
+		add_filter( 'script_module_loader_src', array( $this, 'filter_url' ), 20 );
+
 		add_filter( 'upload_dir', array( $this, 'filter_upload_dir' ), 20 );
 		add_filter( 'admin_url', array( $this, 'filter_admin_url' ), 20, 2 );
 		add_filter( 'wp_sitemaps_stylesheet_url', array( $this, 'filter_url' ), 20 );

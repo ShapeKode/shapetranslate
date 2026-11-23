@@ -1034,6 +1034,19 @@ final class RoutingModule implements ModuleInterface {
 		if ( $query->get( 'suppress_filters' ) || $query->get( 'shapetranslate_skip_language_filter' ) ) {
 			return '';
 		}
+
+		/*
+		 * A sitemap query is held to the language of the sitemap it builds by
+		 * SitemapModule, which is not the language of the request serving it.
+		 * The index asks how many pages each language's sitemap has from one
+		 * request; adding the request's language as well leaves every language
+		 * but that one with nothing, and their sitemaps drop out of the index.
+		 * Term queries make the same exception in filter_terms_by_language().
+		 */
+		if ( $query->get( SitemapModule::QUERY_MARKER ) ) {
+			return '';
+		}
+
 		if ( $this->should_filter_query( $query ) ) {
 			/*
 			 * A request that names one object is answered with that object,
@@ -1591,11 +1604,78 @@ final class RoutingModule implements ModuleInterface {
 			}
 		}
 
+		/*
+		 * The branches above build the object's own URL, which carries none of
+		 * the arguments the visitor arrived with. Campaign tags, a builder's
+		 * `?bricks=run` and the like are the visitor's, not the route's, and
+		 * belong on the corrected address too.
+		 */
+		if ( '' !== $url && ! $this->same_url( $url, $this->url_manager->prefix_url( $this->url_manager->get_current_request_url(), $default ) ) ) {
+			$url = $this->preserve_request_arguments( $url );
+		}
+
 		if ( '' === $url || $this->same_url( $url, $this->url_manager->get_current_request_url() ) ) {
 			return '';
 		}
 
 		return $url;
+	}
+
+	/**
+	 * Copies the visitor's own query arguments onto a corrected route.
+	 *
+	 * Arguments that name the object (`?p=`, `?page_id=`, a term or post type)
+	 * are left behind: the corrected URL already names it, and carrying them
+	 * over would leave a pretty URL that still asks for the object by ID. The
+	 * language arguments are left behind too, because the corrected URL says
+	 * which language it is in, and a copied one could contradict it.
+	 *
+	 * @param string $url Corrected URL.
+	 * @return string
+	 */
+	private function preserve_request_arguments( $url ) {
+		$current = wp_parse_url( $this->url_manager->get_current_request_url() );
+
+		if ( false === $current || empty( $current['query'] ) ) {
+			return $url;
+		}
+
+		$query_args = array();
+		wp_parse_str( $current['query'], $query_args );
+
+		$routing_args = array(
+			'p',
+			'page_id',
+			'name',
+			'pagename',
+			'attachment_id',
+			'attachment',
+			'post_type',
+			'cat',
+			'category_name',
+			'tag',
+			'tag_id',
+			'taxonomy',
+			'term',
+			LanguageUrlManager::QUERY_VAR,
+			$this->url_manager->get_public_query_var(),
+		);
+
+		foreach ( get_taxonomies( array( 'public' => true ), 'objects' ) as $taxonomy ) {
+			if ( is_string( $taxonomy->query_var ) && '' !== $taxonomy->query_var ) {
+				$routing_args[] = $taxonomy->query_var;
+			}
+		}
+
+		foreach ( get_post_types( array( 'public' => true ), 'objects' ) as $post_type ) {
+			if ( is_string( $post_type->query_var ) && '' !== $post_type->query_var ) {
+				$routing_args[] = $post_type->query_var;
+			}
+		}
+
+		$query_args = array_diff_key( $query_args, array_flip( $routing_args ) );
+
+		return empty( $query_args ) ? $url : add_query_arg( urlencode_deep( $query_args ), $url );
 	}
 
 	/**

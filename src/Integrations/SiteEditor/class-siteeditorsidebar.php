@@ -83,10 +83,15 @@ final class SiteEditorSidebar implements ModuleInterface {
 	 * {@inheritdoc}
 	 */
 	public function register() {
-		if ( ! $this->parts->is_available() ) {
-			return;
-		}
+		$this->parts->when_available( array( $this, 'add_hooks' ) );
+	}
 
+	/**
+	 * Hooks the module in once the theme is known to need it.
+	 *
+	 * @return void
+	 */
+	public function add_hooks() {
 		add_action( 'enqueue_block_editor_assets', array( $this, 'enqueue' ), 20 );
 	}
 

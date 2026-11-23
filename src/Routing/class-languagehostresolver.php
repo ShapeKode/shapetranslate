@@ -82,6 +82,19 @@ final class LanguageHostResolver {
 	}
 
 	/**
+	 * Forgets the URL mode held for the request.
+	 *
+	 * Each site of a network has its own, so the held one stops being true the
+	 * moment switch_to_blog() moves to another site.
+	 *
+	 * @return void
+	 */
+	public function forget() {
+		$this->mode            = null;
+		$this->mode_generation = -1;
+	}
+
+	/**
 	 * Returns every supported URL mode.
 	 *
 	 * @return array<int, string>

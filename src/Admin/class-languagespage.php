@@ -119,7 +119,13 @@ final class LanguagesPage {
 					<th scope="col" class="shapetranslate-order-column"><?php esc_html_e( 'Order', 'shapetranslate' ); ?></th>
 				</tr>
 			</thead>
-			<tbody>
+			<tbody
+				data-shapetranslate-sortable-languages
+				data-nonce="<?php echo esc_attr( wp_create_nonce( 'shapetranslate_reorder_languages' ) ); ?>"
+				data-saving-text="<?php esc_attr_e( 'Saving order…', 'shapetranslate' ); ?>"
+				data-saved-text="<?php esc_attr_e( 'Language order saved.', 'shapetranslate' ); ?>"
+				data-error-text="<?php esc_attr_e( 'The language order could not be saved. Reload the page and try again.', 'shapetranslate' ); ?>"
+			>
 				<?php if ( empty( $languages ) ) : ?>
 					<tr class="no-items">
 						<td colspan="7"><?php esc_html_e( 'No languages have been added yet.', 'shapetranslate' ); ?></td>
@@ -160,7 +166,7 @@ final class LanguagesPage {
 		);
 
 		?>
-		<tr>
+		<tr data-language-id="<?php echo esc_attr( $language['id'] ); ?>">
 			<td class="column-primary" data-colname="<?php esc_attr_e( 'Language', 'shapetranslate' ); ?>">
 				<strong>
 					<?php echo $this->flags->get_flag_html( $language ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sanitized by FlagRegistry::get_flag_html(). ?>
@@ -237,8 +243,31 @@ final class LanguagesPage {
 				</div>
 			</td>
 			<td class="shapetranslate-order-column" data-colname="<?php esc_attr_e( 'Order', 'shapetranslate' ); ?>">
-				<?php $this->render_move_action( $language['id'], 'up', 0 === $index ); ?>
-				<?php $this->render_move_action( $language['id'], 'down', $index === $count - 1 ); ?>
+				<?php
+				/*
+				 * The handle is for dragging, and for the arrow keys once it has
+				 * focus. It stays hidden until the script that drives it runs; the
+				 * buttons beside it keep ordering working without scripting.
+				 */
+				$handle_label = sprintf(
+					/* translators: %s: language name. */
+					__( 'Reorder %s. Drag, or use the up and down arrow keys.', 'shapetranslate' ),
+					$language['name']
+				);
+				?>
+				<button
+					type="button"
+					class="button shapetranslate-icon-button shapetranslate-drag-handle"
+					hidden
+					aria-label="<?php echo esc_attr( $handle_label ); ?>"
+					title="<?php esc_attr_e( 'Drag to reorder', 'shapetranslate' ); ?>"
+				>
+					<span class="dashicons dashicons-menu" aria-hidden="true"></span>
+				</button>
+				<span class="shapetranslate-order-buttons">
+					<?php $this->render_move_action( $language['id'], 'up', 0 === $index ); ?>
+					<?php $this->render_move_action( $language['id'], 'down', $index === $count - 1 ); ?>
+				</span>
 			</td>
 		</tr>
 		<?php

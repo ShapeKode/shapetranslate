@@ -57,6 +57,14 @@
 							}
 						} ),
 						createElement( ToggleControl, {
+							label: __( 'Link every language to its home page', 'shapetranslate' ),
+							help: __( 'Instead of the translation of the page being read.', 'shapetranslate' ),
+							checked: !! attributes.forceHome,
+							onChange: function ( value ) {
+								setAttributes( { forceHome: value } );
+							}
+						} ),
+						createElement( ToggleControl, {
 							label: __( 'Hide languages the site has no content in', 'shapetranslate' ),
 							help: __( 'The same choice as the Missing translation option of that name, and it wins. Leave it off to use any of the other three.', 'shapetranslate' ),
 							checked: attributes.hideMissing,

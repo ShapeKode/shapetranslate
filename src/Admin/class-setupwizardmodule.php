@@ -80,6 +80,56 @@ final class SetupWizardModule implements ModuleInterface {
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_assets' ) );
 		add_action( 'admin_post_shapetranslate_setup_step', array( $this, 'save_step' ) );
 		add_action( 'admin_post_shapetranslate_setup_remove_language', array( $this, 'remove_language' ) );
+		add_action( 'wp_ajax_shapetranslate_setup_add_language', array( $this, 'ajax_add_language' ) );
+	}
+
+	/**
+	 * Adds one language from the wizard without reloading the page.
+	 *
+	 * Answers with the new table row, rendered by the same code the page uses.
+	 * The form's own nonce is checked, so the request is exactly as protected as
+	 * the full submission it stands in for, which still works without scripts.
+	 *
+	 * @return void
+	 */
+	public function ajax_add_language() {
+		if ( ! current_user_can( AdminModule::capability() ) ) {
+			wp_send_json_error( array( 'message' => __( 'You are not allowed to set up ShapeTranslate.', 'shapetranslate' ) ), 403 );
+		}
+
+		check_ajax_referer( 'shapetranslate_setup_step_2' );
+
+		$locale = isset( $_POST['add_locale'] ) ? sanitize_text_field( wp_unslash( $_POST['add_locale'] ) ) : '';
+
+		if ( '' === $locale ) {
+			wp_send_json_error( array( 'message' => __( 'Select a language to add.', 'shapetranslate' ) ), 400 );
+		}
+
+		$result = $this->add_catalog_language( $locale );
+
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error( array( 'message' => $result->get_error_message() ), 400 );
+		}
+
+		$language = isset( $result['id'] ) ? $this->language_manager->find( (string) $result['id'] ) : null;
+
+		if ( null === $language ) {
+			$language = $this->find_by_locale( $locale );
+		}
+
+		if ( null === $language ) {
+			wp_send_json_error( array( 'message' => __( 'ShapeTranslate could not add that language. Please try again.', 'shapetranslate' ) ), 500 );
+		}
+
+		ob_start();
+		$this->page->render_language_row( $language, $this->language_manager->get_default_id() );
+
+		wp_send_json_success(
+			array(
+				'locale' => $locale,
+				'row'    => (string) ob_get_clean(),
+			)
+		);
 	}
 
 	/** Registers the rerunnable setup submenu. */

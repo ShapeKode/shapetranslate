@@ -53,6 +53,18 @@ final class TemplateParts extends BlockTemplates {
 	}
 
 	/**
+	 * Classic themes that declare block template parts render them too.
+	 *
+	 * Such a theme prints its header and footer with block_template_part(),
+	 * which looks the part up by slug exactly as a block theme does.
+	 *
+	 * @return bool
+	 */
+	protected function theme_renders_templates() {
+		return parent::theme_renders_templates() || current_theme_supports( 'block-template-parts' );
+	}
+
+	/**
 	 * {@inheritdoc}
 	 */
 	protected function messages() {

@@ -482,6 +482,7 @@ final class NavigationSwitcherBlock {
 				: 'native_name',
 			'hide_current'         => ! empty( $attributes['hideCurrent'] ) && empty( $attributes['dropdown'] ),
 			'hide_missing'         => ! empty( $attributes['hideMissing'] ),
+			'force_home'           => ! empty( $attributes['forceHome'] ),
 			'unavailable_behavior' => isset( $attributes['unavailableBehavior'] ) && is_string( $attributes['unavailableBehavior'] )
 				? $attributes['unavailableBehavior']
 				: 'home',

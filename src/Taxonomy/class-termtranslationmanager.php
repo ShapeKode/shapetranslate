@@ -919,7 +919,17 @@ final class TermTranslationManager {
 	 * @return bool
 	 */
 	public function is_language_in_use( $language_id ) {
-		return 0 < $this->repository->count_by_language( $language_id );
+		return 0 < $this->count_language_terms( $language_id );
+	}
+
+	/**
+	 * Counts the terms assigned to a language.
+	 *
+	 * @param string $language_id Language identifier.
+	 * @return int
+	 */
+	public function count_language_terms( $language_id ) {
+		return (int) $this->repository->count_by_language( $language_id );
 	}
 
 	/**

@@ -187,6 +187,35 @@ final class LanguageUrlManager {
 		$this->background        = new BackgroundLanguageResolver( $this );
 		$this->front_page_id     = absint( get_option( 'page_on_front' ) );
 		$this->posts_page_id     = absint( get_option( 'page_for_posts' ) );
+
+		if ( is_multisite() ) {
+			add_action( 'switch_blog', array( $this, 'forget_site_state' ), 0 );
+		}
+	}
+
+	/**
+	 * Drops everything held for the request that belongs to one site.
+	 *
+	 * Languages, the URL mode, the static pages and what was detected are all
+	 * per site on a network. Held across switch_to_blog(), they answer for the
+	 * site the request started on: another site's links would gain or lose a
+	 * language prefix, and its languages would be reported as missing.
+	 *
+	 * @return void
+	 */
+	public function forget_site_state() {
+		$this->languages_by_id       = null;
+		$this->languages_by_slug     = null;
+		$this->previewed_language_id = null;
+		$this->routed_request_host   = null;
+		$this->constraint            = null;
+		$this->archive_posts         = array();
+		$this->language_content      = array();
+		$this->front_page_id         = absint( get_option( 'page_on_front' ) );
+		$this->posts_page_id         = absint( get_option( 'page_for_posts' ) );
+
+		$this->hosts->forget();
+		$this->background->forget();
 	}
 
 	/**
@@ -951,6 +980,16 @@ final class LanguageUrlManager {
 	 * @return string
 	 */
 	private function resolve_switch_url( array $language ) {
+		/*
+		 * Before WordPress creates the main query nothing is known about what
+		 * the request will show, and the conditional tags and the queried
+		 * object below all read that query. A switcher built that early can only
+		 * carry the address that was asked for into the other language.
+		 */
+		if ( ! isset( $GLOBALS['wp_query'] ) || ! $GLOBALS['wp_query'] instanceof \WP_Query ) {
+			return $this->prefix_url( $this->get_current_request_url(), $language );
+		}
+
 		if ( is_front_page() ) {
 			return 0 < $this->front_page_id
 				? $this->get_translation_url( $this->front_page_id, $language )
@@ -1754,7 +1793,14 @@ final class LanguageUrlManager {
 
 		if ( isset( $wp->query_vars[ self::QUERY_VAR ] ) && is_scalar( $wp->query_vars[ self::QUERY_VAR ] ) ) {
 			$slug = sanitize_title( $wp->query_vars[ self::QUERY_VAR ] );
-		} else {
+		} elseif ( isset( $GLOBALS['wp_query'] ) && $GLOBALS['wp_query'] instanceof \WP_Query ) {
+			/*
+			 * The main query is only created after plugins_loaded, yet another
+			 * plugin reading a translated option there, or WordPress asking for
+			 * the locale from its fatal error handler, lands here first.
+			 * get_query_var() assumes the object exists; without it the request
+			 * path below answers instead.
+			 */
 			$query_slug = get_query_var( self::QUERY_VAR, '' );
 			$slug       = is_scalar( $query_slug ) ? sanitize_title( $query_slug ) : '';
 		}

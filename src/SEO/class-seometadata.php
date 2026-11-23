@@ -411,9 +411,19 @@ final class SeoMetadata {
 
 		if ( is_home() ) {
 			$posts_page_id = $this->url_manager->get_posts_page_id();
-			$url           = 0 < $posts_page_id
-				? $this->url_manager->get_post_url( $posts_page_id, $language )
-				: $this->url_manager->get_language_home_url( $language );
+
+			if ( 1 > $posts_page_id ) {
+				return $this->add_archive_pagination( $this->url_manager->get_language_home_url( $language ) );
+			}
+
+			/*
+			 * A translated posts page has an address of its own, and the source
+			 * page under another language's prefix only redirects to it. An
+			 * untranslated one still answers there, as the language switcher
+			 * offers it.
+			 */
+			$url = $this->get_public_post_url( $posts_page_id, $language );
+			$url = '' === $url ? $this->url_manager->get_post_url( $posts_page_id, $language ) : $url;
 
 			return $this->add_archive_pagination( $url );
 		}
@@ -726,8 +736,7 @@ final class SeoMetadata {
 			&& ! is_admin()
 			&& ! wp_doing_ajax()
 			&& ! wp_doing_cron()
-			&& ! is_feed()
-			&& ! is_embed()
+			&& ! ( $this->has_main_query() && ( is_feed() || is_embed() ) )
 			&& ! ( defined( 'REST_REQUEST' ) && REST_REQUEST )
 			&& ! ( defined( 'WP_CLI' ) && WP_CLI );
 	}
@@ -738,7 +747,23 @@ final class SeoMetadata {
 	 * @return bool
 	 */
 	private function should_force_noindex() {
-		return $this->is_public_html_request() && ( is_404() || is_preview() );
+		return $this->is_public_html_request()
+			&& $this->has_main_query()
+			&& ( is_404() || is_preview() );
+	}
+
+	/**
+	 * Reports whether WordPress has created the main query yet.
+	 *
+	 * The conditional tags read it, and complain when asked before it exists:
+	 * WordPress renders its fatal error page through these filters, often
+	 * long before then. Until it exists the request is neither a feed, an
+	 * embed, a 404 nor a preview.
+	 *
+	 * @return bool
+	 */
+	private function has_main_query() {
+		return isset( $GLOBALS['wp_query'] ) && $GLOBALS['wp_query'] instanceof \WP_Query;
 	}
 
 	/**

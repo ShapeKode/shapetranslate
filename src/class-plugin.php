@@ -61,6 +61,12 @@ use ShapeTranslate\Integrations\HappyAddons\HappyAddonsModule;
 use ShapeTranslate\Integrations\HappyAddons\HappyAddonsTemplates;
 use ShapeTranslate\Integrations\HeaderFooter\HeaderFooterModule;
 use ShapeTranslate\Integrations\HeaderFooter\HeaderFooterTemplates;
+use ShapeTranslate\Integrations\Astra\AstraModule;
+use ShapeTranslate\Integrations\Kadence\KadenceModule;
+use ShapeTranslate\Integrations\GeneratePress\GeneratePressModule;
+use ShapeTranslate\Integrations\Blocksy\BlocksyModule;
+use ShapeTranslate\Integrations\OceanWP\OceanWPModule;
+use ShapeTranslate\Integrations\Neve\NeveModule;
 use ShapeTranslate\Integrations\JegKit\JegKitDashboard;
 use ShapeTranslate\Integrations\JegKit\JegKitModule;
 use ShapeTranslate\Integrations\JegKit\JegKitTemplates;
@@ -585,6 +591,24 @@ final class Plugin {
 				$this->post_translation_manager,
 				$this->language_manager
 			),
+
+			// Does nothing unless Astra is the active theme.
+			new AstraModule( $option_strings, $this->language_url_manager ),
+
+			// Does nothing unless Kadence is the active theme.
+			new KadenceModule( $option_strings, $this->language_url_manager, $this->string_manager ),
+
+			// Does nothing unless GeneratePress is the active theme.
+			new GeneratePressModule(),
+
+			// Does nothing unless Blocksy is the active theme.
+			new BlocksyModule( $option_strings, $this->language_url_manager, $this->string_manager ),
+
+			// Does nothing unless OceanWP is the active theme.
+			new OceanWPModule( $option_strings, $this->post_translation_manager, $this->language_url_manager ),
+
+			// Does nothing unless Neve is the active theme.
+			new NeveModule( $option_strings, $this->language_url_manager ),
 
 			new SiteEditorModule( $template_parts, $this->language_url_manager ),
 			new TemplateResolver( $templates, $this->language_url_manager ),

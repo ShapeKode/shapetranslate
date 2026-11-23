@@ -10,6 +10,7 @@ namespace ShapeTranslate\Admin;
 use ShapeTranslate\Language\FlagRegistry;
 use ShapeTranslate\Language\LanguageTag;
 use ShapeTranslate\StringTranslation\RegisteredStringValidator;
+use ShapeTranslate\StringTranslation\StringManager;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -215,10 +216,16 @@ final class StringTranslationListTable extends \WP_List_Table {
 	 * @return string
 	 */
 	protected function column_identity( $item ) {
+		$format = StringManager::get_format( $item['string_group'], $item['string_key'] );
+		$hint   = RegisteredStringValidator::FORMAT_HTML === $format
+			? '<span class="description shapetranslate-string-format">' . esc_html__( 'HTML allowed', 'shapetranslate' ) . '</span>'
+			: '';
+
 		return sprintf(
-			'<strong>%1$s</strong><code class="shapetranslate-string-key">%2$s</code>',
+			'<strong>%1$s</strong><code class="shapetranslate-string-key">%2$s</code>%3$s',
 			esc_html( $item['string_group'] ),
-			esc_html( $item['string_key'] )
+			esc_html( $item['string_key'] ),
+			$hint
 		);
 	}
 

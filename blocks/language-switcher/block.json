@@ -25,6 +25,10 @@
 			"type": "boolean",
 			"default": false
 		},
+		"forceHome": {
+			"type": "boolean",
+			"default": false
+		},
 		"unavailableBehavior": {
 			"type": "string",
 			"default": "hide"

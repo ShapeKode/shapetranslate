@@ -206,6 +206,42 @@ final class OptionsLanguageRepository implements LanguageRepositoryInterface {
 	}
 
 	/**
+	 * Puts the languages in the given order.
+	 *
+	 * The list has to name every language exactly once. A list that leaves one
+	 * out, names one twice, or names one that does not exist was built from a
+	 * stale screen, and applying it would put a language somewhere nobody chose.
+	 *
+	 * @param array<int, string> $language_ids Every language identifier, in the new order.
+	 * @return bool True when the order changed.
+	 */
+	public function reorder( array $language_ids ) {
+		$registry = $this->get_registry();
+		$known    = array_keys( $registry['languages'] );
+		$wanted   = array_values( array_map( 'strval', $language_ids ) );
+
+		if ( count( $wanted ) !== count( $known ) || count( array_unique( $wanted ) ) !== count( $wanted ) || array_diff( $known, $wanted ) ) {
+			return false;
+		}
+
+		$languages = array_values( $registry['languages'] );
+
+		usort( $languages, array( $this, 'compare_languages' ) );
+
+		if ( wp_list_pluck( $languages, 'id' ) === $wanted ) {
+			return false;
+		}
+
+		foreach ( $wanted as $index => $language_id ) {
+			$registry['languages'][ $language_id ]['order'] = ( $index + 1 ) * 10;
+		}
+
+		$this->persist( $registry );
+
+		return true;
+	}
+
+	/**
 	 * Sorts language records by explicit order, then name.
 	 *
 	 * @param array<string, mixed> $first  First language.

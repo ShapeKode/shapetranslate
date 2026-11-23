@@ -90,6 +90,20 @@ final class BackgroundLanguageResolver {
 	}
 
 	/**
+	 * Forgets the language detected for the request.
+	 *
+	 * Detection maps what the request named onto one site's language records.
+	 * After switch_to_blog() the same signal has to be mapped onto the other
+	 * site's records, whose identifiers are its own. A dispatcher's override
+	 * is kept: it is restored by the dispatcher that set it.
+	 *
+	 * @return void
+	 */
+	public function forget() {
+		$this->resolved = null;
+	}
+
+	/**
 	 * Reports whether this request serves a page without being one.
 	 *
 	 * @return bool

@@ -162,7 +162,7 @@ abstract class BlockTemplates {
 	 * @return bool
 	 */
 	public function is_available() {
-		$available = function_exists( 'wp_is_block_theme' ) && wp_is_block_theme();
+		$available = $this->theme_renders_templates();
 
 		/**
 		 * Filters whether the Site Editor integration is available.
@@ -174,6 +174,47 @@ abstract class BlockTemplates {
 		 * @param bool $available Whether the active theme is a block theme.
 		 */
 		return (bool) apply_filters( 'shapetranslate_site_editor_available', $available );
+	}
+
+	/**
+	 * Reports whether the active theme renders this kind of template itself.
+	 *
+	 * @return bool
+	 */
+	protected function theme_renders_templates() {
+		return function_exists( 'wp_is_block_theme' ) && wp_is_block_theme();
+	}
+
+	/**
+	 * Runs a module's registration once the theme can say whether it is needed.
+	 *
+	 * Modules register on plugins_loaded, before the theme's functions file
+	 * runs, and a classic theme declares block template parts (or adds the
+	 * availability filter) from there. So a negative answer is asked again
+	 * once the theme is set up.
+	 *
+	 * @param callable $register Registration to run.
+	 * @return void
+	 */
+	public function when_available( callable $register ) {
+		if ( $this->is_available() ) {
+			call_user_func( $register );
+			return;
+		}
+
+		if ( did_action( 'after_setup_theme' ) ) {
+			return;
+		}
+
+		add_action(
+			'after_setup_theme',
+			function () use ( $register ) {
+				if ( $this->is_available() ) {
+					call_user_func( $register );
+				}
+			},
+			100
+		);
 	}
 
 	/**

@@ -131,6 +131,13 @@ final class DefaultTermModule implements ModuleInterface {
 	private $reading_option = false;
 
 	/**
+	 * Unused default term copies of a language about to be removed.
+	 *
+	 * @var array<string, array<int, array{term_id: int, taxonomy: string}>>
+	 */
+	private $disposable = array();
+
+	/**
 	 * Constructor.
 	 *
 	 * @param TermTranslationManager  $term_translations Term relationship manager.
@@ -172,6 +179,104 @@ final class DefaultTermModule implements ModuleInterface {
 		add_action( 'admin_init', array( $this, 'seed_existing_languages' ) );
 
 		add_action( 'wp_after_insert_post', array( $this, 'realign_default_terms' ), 25, 2 );
+
+		add_filter( 'shapetranslate_language_disposable_terms', array( $this, 'list_disposable_terms' ), 10, 2 );
+		add_action( 'shapetranslate_language_deleted', array( $this, 'delete_disposable_terms' ) );
+	}
+
+	/**
+	 * Lists the default term copies a language can be removed together with.
+	 *
+	 * Every language is given its own copy of the default terms as it is added,
+	 * so a language nobody has used yet still owns an Uncategorized. A copy
+	 * that holds no post and no child term is plumbing, not content: it must
+	 * not keep the language from being removed, and it goes with the language.
+	 *
+	 * @param array<int, int> $term_taxonomy_ids Term-taxonomy identifiers already listed.
+	 * @param string          $language_id       Language being removed.
+	 * @return array<int, int>
+	 */
+	public function list_disposable_terms( $term_taxonomy_ids, $language_id ) {
+		$term_taxonomy_ids = is_array( $term_taxonomy_ids ) ? array_map( 'absint', $term_taxonomy_ids ) : array();
+		$language_id       = (string) $language_id;
+		$found             = array();
+
+		foreach ( $this->taxonomy_support->get_default_term_taxonomies() as $taxonomy ) {
+			$stored  = $this->get_stored_term_id( $this->option_name( $taxonomy ) );
+			$term_id = 0 < $stored ? absint( $this->term_translations->get_translation( $stored, $taxonomy, $language_id ) ) : 0;
+			$term    = 0 < $term_id && $term_id !== $stored ? get_term( $term_id, $taxonomy ) : null;
+
+			if (
+				! $term instanceof WP_Term
+				|| $this->term_translations->get_term_language_id( $term_id, $taxonomy ) !== $language_id
+				|| ! $this->is_unused_term( $term )
+			) {
+				continue;
+			}
+
+			$found[ (int) $term->term_taxonomy_id ] = array(
+				'term_id'  => (int) $term->term_id,
+				'taxonomy' => $taxonomy,
+			);
+		}
+
+		$this->disposable[ $language_id ] = $found;
+
+		return array_values( array_unique( array_merge( $term_taxonomy_ids, array_keys( $found ) ) ) );
+	}
+
+	/**
+	 * Deletes the unused default term copies of a language that was removed.
+	 *
+	 * @param string $language_id Removed language identifier.
+	 * @return void
+	 */
+	public function delete_disposable_terms( $language_id ) {
+		$language_id = (string) $language_id;
+		$terms       = isset( $this->disposable[ $language_id ] ) ? $this->disposable[ $language_id ] : array();
+
+		unset( $this->disposable[ $language_id ] );
+
+		foreach ( $terms as $term ) {
+			$current = get_term( $term['term_id'], $term['taxonomy'] );
+
+			// Checked again: something may have been filed under it meanwhile.
+			if ( $current instanceof WP_Term && $this->is_unused_term( $current ) ) {
+				wp_delete_term( $current->term_id, $term['taxonomy'] );
+			}
+		}
+
+		$recorded = get_option( self::SEEDED_OPTION, array() );
+
+		if ( is_array( $recorded ) && in_array( $language_id, array_map( 'strval', $recorded ), true ) ) {
+			update_option( self::SEEDED_OPTION, array_values( array_diff( array_map( 'strval', $recorded ), array( $language_id ) ) ), false );
+		}
+	}
+
+	/**
+	 * Reports whether a term holds no object and has no child term.
+	 *
+	 * @param WP_Term $term Term to inspect.
+	 * @return bool
+	 */
+	private function is_unused_term( WP_Term $term ) {
+		$objects = get_objects_in_term( (int) $term->term_id, $term->taxonomy );
+
+		if ( is_wp_error( $objects ) || ! empty( $objects ) ) {
+			return false;
+		}
+
+		$children = get_terms(
+			array(
+				'taxonomy'   => $term->taxonomy,
+				'parent'     => (int) $term->term_id,
+				'hide_empty' => false,
+				'fields'     => 'ids',
+				'number'     => 1,
+			)
+		);
+
+		return ! is_wp_error( $children ) && empty( $children );
 	}
 
 	/**

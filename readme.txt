@@ -4,7 +4,7 @@ Tags: multilingual, language, localization, translation, translate
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.0.6
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,7 @@ The **built-in setup wizard** helps you configure your languages, choose a URL f
 
 ShapeTranslate supports **classic themes, block themes, Elementor, and several popular header and footer builders.**
 
-👉 [Demo](https://shapekode.com/product/shapetranslate-demo/) | [Try Admin Demo](https://shapekode.com/product/shapetranslate-demo/en/try-demo/) | [Documentation](https://shapekode.com/product/shapetranslate/shapetranslate-documentation) | [RoadMaps](https://shapekode.com/product/shapetranslate/roadmap) | [Get Pro](https://shapekode.com/product/shapetranslate) 👈
+👉 [Demo](https://shapekode.com/product/shapetranslate-demo/) | [Try Admin Demo](https://shapekode.com/product/shapetranslate-demo/en/try-demo/) | [Documentation](https://shapetranslate.com/docs/) | [RoadMaps](https://shapetranslate.com/roadmap/) | [Get Pro](https://shapetranslate.com/) 👈
 
 
 
@@ -68,7 +68,7 @@ Saves time on translating your site with some very useful extra features such as
 * **On-page editing** of titles, headings and paragraphs.
 * **Access to Priority Support for personalized assistance.**
 
-[Get ShapeTranslate Pro](https://shapekode.com/product/shapetranslate)
+[Get ShapeTranslate Pro](https://shapetranslate.com/)
 
 = Languages and localization =
 
@@ -190,6 +190,37 @@ ShapeTranslate supports classic WordPress themes and block themes.
 * Support Elementor Pro Theme Builder templates and popups.
 * Use the Elementor language switcher widget.
 
+### Astra
+- Translate header/footer builder content, buttons, social labels, account texts, mobile menu and copyright.
+- Translate blog, archive, search, related posts and store labels.
+- Automatically redirect internal button and account links to translated pages.
+
+### Kadence
+- Translate header/footer content, buttons, cart, search, mobile menu and social labels.
+- Support language-specific social network URLs.
+- Translate post meta and related posts titles.
+- Automatically redirect internal header and mobile button links to translated pages.
+
+### Blocksy
+- Translate header/footer content, buttons, search, logo titles, tagline and copyright.
+- Translate blog, archive, hero, breadcrumb, cookie consent and related posts texts.
+- Support language-specific social network URLs.
+- Automatically redirect internal header button links to translated pages.
+
+### OceanWP
+- Translate top bar, header, footer, mobile menu, breadcrumbs, search and blog content.
+- Support language-specific social profile URLs.
+- Translate Customizer-selected header, footer, navigation and 404 templates, including child themes.
+
+### Neve
+- Translate header/footer builder content, buttons, custom HTML, copyright, menu, search and palette switch labels.
+- Translate blog, metadata and comment section texts.
+- Support child themes and automatically redirect internal button links to translated pages.
+
+### GeneratePress
+- Preserve page layout settings across translations, including sidebars, footer widgets, content width and title visibility.
+- Sync layout changes and page templates between original and translated pages, including GP Premium elements.
+
 **Header and footer builders**
 
 Compatibility includes supported header and footer builders from:
@@ -204,6 +235,8 @@ Compatibility includes supported header and footer builders from:
 
 (**Supported in ShapeTranslate Pro.**) Translate products, categories, attributes and store pages, with shared stock, price and variation sync, emails in the customer's language, and translated endpoint slugs.
 
+https://www.youtube.com/watch?v=7Wan_xbaFlw
+
 **FluentCart integration**
 
 (**Supported in ShapeTranslate Pro.**) Translate FluentCart products and store pages, with carts, orders and emails in the customer's language.
@@ -211,6 +244,8 @@ Compatibility includes supported header and footer builders from:
 **Bricks Builder integration**
 
 (**Supported in ShapeTranslate Pro.**) Translate Bricks pages, templates and components, with templates shown in the visitor's language, query loops and filters mapped to each language, and a Bricks language switcher element.
+
+https://www.youtube.com/watch?v=FtNVGX4bReU&t=10s
 
 Compatibility applies to the supported integrations and workflows provided by ShapeTranslate; it does not imply that every third-party widget or dynamic feature can be translated.
 
@@ -264,10 +299,6 @@ Learn more about how [Appsero collects and uses this data](https://appsero.com/p
 5. Follow the setup wizard to add languages, select a URL format, and configure a language switcher.
 
 == Frequently Asked Questions ==
-
-= Is ShapeTranslate free? =
-
-Check the ShapeTranslate product page for current product and licensing information.
 
 = Does ShapeTranslate translate content automatically? =
 
@@ -323,9 +354,31 @@ Yes. Open the Advanced settings tab to export your ShapeTranslate configuration 
 
 = Where can I see a demo? =
 
-Visit the [ShapeTranslate product page](https://shapekode.com/product/shapetranslate/) to explore the demo and product details.
+Visit the [ShapeTranslate product page](https://shapetranslate.com/) to explore the demo and product details.
 
 == Changelog ==
+
+= 1.1.0 =
+* New: Astra integration.
+* New: Kadence integration.
+* New: Blocksy integration.
+* New: OceanWP integration.
+* New: Neve integration.
+* New: GeneratePress integration.
+
+= 1.0.9 =
+* Fix: Titles in the Posts and Pages lists no longer break one letter per line when other plugins add many columns.
+* Fix: SEOPress "Title tag" and "Meta Desc." columns stay readable in the Posts and Pages lists.
+* Improved: Narrower Language column in admin lists.
+
+= 1.0.8 =
+* New: Click any step in the Setup Wizard to jump to it.
+* New: Create a translation from the Translations dashboard without leaving the page.
+* New: Settings and String Translation warn you before you leave with unsaved changes.
+
+= 1.0.7 =
+* Fix: Issue fixes
+* Improved: Ui Improved
 
 = 1.0.6 =
 * Fix: SEOPress canonical URLs now point to the current language.

@@ -312,6 +312,7 @@ final class SwitcherModule implements ModuleInterface {
 				'layout'               => $defaults['layout'],
 				'hide_current'         => $defaults['hide_current'],
 				'hide_missing'         => $defaults['hide_missing'],
+				'force_home'           => false,
 				'unavailable_behavior' => $defaults['unavailable_behavior'],
 				'show_flags'           => $defaults['show_flags'],
 				'show_disabled'        => $defaults['show_disabled'],
@@ -328,6 +329,7 @@ final class SwitcherModule implements ModuleInterface {
 				'layout'               => $attributes['layout'],
 				'hide_current'         => $attributes['hide_current'],
 				'hide_missing'         => $attributes['hide_missing'],
+				'force_home'           => $attributes['force_home'],
 				'unavailable_behavior' => $attributes['unavailable_behavior'],
 				'show_flags'           => $attributes['show_flags'],
 				'show_disabled'        => $attributes['show_disabled'],
@@ -353,6 +355,7 @@ final class SwitcherModule implements ModuleInterface {
 				'layout'               => isset( $attributes['layout'] ) ? $attributes['layout'] : 'horizontal',
 				'hide_current'         => ! empty( $attributes['hideCurrent'] ),
 				'hide_missing'         => ! empty( $attributes['hideMissing'] ),
+				'force_home'           => ! empty( $attributes['forceHome'] ),
 				'unavailable_behavior' => isset( $attributes['unavailableBehavior'] )
 					? $attributes['unavailableBehavior']
 					: LanguageSwitcher::DEFAULT_ARGS['unavailable_behavior'],

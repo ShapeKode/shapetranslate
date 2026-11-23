@@ -127,7 +127,13 @@ final class SettingsPage {
 
 		$tab = $this->current_tab();
 		?>
-		<div class="wrap shapetranslate-admin shapetranslate-settings">
+		<div
+			class="wrap shapetranslate-admin shapetranslate-settings"
+			data-unsaved-title="<?php esc_attr_e( 'Leave without saving?', 'shapetranslate' ); ?>"
+			data-unsaved-text="<?php esc_attr_e( 'This tab has changes that are not saved yet. They will be lost if you switch tabs now.', 'shapetranslate' ); ?>"
+			data-unsaved-leave="<?php esc_attr_e( 'Leave without saving', 'shapetranslate' ); ?>"
+			data-unsaved-stay="<?php esc_attr_e( 'Stay on this tab', 'shapetranslate' ); ?>"
+		>
 			<h1><?php esc_html_e( 'ShapeTranslate Settings', 'shapetranslate' ); ?></h1>
 			<?php $this->render_notice(); ?>
 			<?php $this->render_tabs( $tab ); ?>

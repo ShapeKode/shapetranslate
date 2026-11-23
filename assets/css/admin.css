@@ -35,11 +35,24 @@
 	display: flex;
 	align-items: center;
 	gap: 12px;
+	margin-top: 40px;
 	margin-bottom: 16px;
 }
 
-.shapetranslate-heading h1 {
+/*
+ * WordPress gives the title uneven padding and lifts the button beside it
+ * by a few pixels; both are reset so the two sit on one centre line.
+ */
+.wrap .shapetranslate-heading h1 {
 	margin: 0;
+	padding: 0;
+	line-height: 1.3;
+}
+
+.wrap .shapetranslate-heading .page-title-action {
+	top: 0;
+	margin: 0;
+	align-self: center;
 }
 
 .shapetranslate-language-table .shapetranslate-native-name {
@@ -86,8 +99,121 @@
 }
 
 .shapetranslate-order-column {
-	width: 100px;
+	width: 130px;
 	text-align: center;
+	white-space: nowrap;
+}
+
+/* The handle and both arrows sit in one compact row. */
+td.shapetranslate-order-column {
+	vertical-align: middle;
+}
+
+.shapetranslate-order-buttons {
+	display: inline-flex;
+	gap: 4px;
+	vertical-align: middle;
+}
+
+.shapetranslate-order-buttons .shapetranslate-inline-form {
+	display: block;
+	margin: 0;
+}
+
+.shapetranslate-language-table .shapetranslate-order-column .shapetranslate-icon-button.button {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	width: 30px;
+	min-width: 30px;
+	height: 30px;
+	min-height: 30px;
+	margin: 0;
+	padding: 0;
+	line-height: 1;
+	vertical-align: middle;
+}
+
+.shapetranslate-language-table .shapetranslate-order-column .shapetranslate-icon-button .dashicons {
+	width: 18px;
+	height: 18px;
+	font-size: 18px;
+	line-height: 18px;
+}
+
+.shapetranslate-language-table .shapetranslate-order-column .shapetranslate-drag-handle.button {
+	margin-inline-end: 4px;
+}
+
+.shapetranslate-language-table .shapetranslate-order-column .shapetranslate-drag-handle.button[hidden] {
+	display: none;
+}
+
+.shapetranslate-language-table .shapetranslate-drag-handle.button {
+	margin-inline-end: 4px;
+	border-color: #c3c4c7;
+	background: #f6f7f7;
+	color: #50575e;
+	vertical-align: middle;
+	cursor: grab;
+	touch-action: none;
+}
+
+.shapetranslate-language-table tr.is-draggable {
+	cursor: grab;
+}
+
+.shapetranslate-language-table tr.is-draggable a,
+.shapetranslate-language-table tr.is-draggable button:not(.shapetranslate-drag-handle) {
+	cursor: pointer;
+}
+
+.shapetranslate-drag-handle.button:hover,
+.shapetranslate-drag-handle.button:focus {
+	border-color: #2271b1;
+	background: #fff;
+	color: #2271b1;
+}
+
+/*
+ * Below 783px WordPress folds every column but the first into the row's
+ * details. The handle is how a row is moved, so its column stays out.
+ */
+@media screen and (max-width: 782px) {
+	.wp-list-table.shapetranslate-language-table.is-sortable tbody tr:not(.is-expanded) td.column-primary ~ td.shapetranslate-order-column {
+		display: block;
+	}
+}
+
+/*
+ * While a row is held, every element under the pointer shows the grabbing
+ * hand. The captured row or handle decides the cursor, and links and buttons
+ * set their own, so the drag state has to win over all of them.
+ */
+body.shapetranslate-is-dragging,
+body.shapetranslate-is-dragging * {
+	cursor: grabbing !important;
+	user-select: none;
+}
+
+.shapetranslate-language-table tr.is-dragging > td {
+	background: #f0f6fc;
+	box-shadow: inset 0 1px 0 #2271b1, inset 0 -1px 0 #2271b1;
+}
+
+.shapetranslate-language-table.is-saving {
+	opacity: 0.7;
+}
+
+.shapetranslate-sort-status {
+	min-height: 1.5em;
+	margin: 8px 0 0;
+	color: #50575e;
+}
+
+.shapetranslate-sort-status.is-error {
+	color: #b32d2e;
 }
 
 .shapetranslate-icon-button {
@@ -260,19 +386,118 @@
 
 .shapetranslate-wizard-progress li {
 	position: relative;
-	display: flex;
-	flex-direction: column;
-	gap: 6px;
-	align-items: center;
-	padding: 0 8px 16px;
-	border-bottom: 3px solid #c3c4c7;
+	margin: 0;
 	color: #646970;
 	font-size: 12px;
 	font-weight: 600;
 	text-align: center;
 }
 
-.shapetranslate-wizard-progress span {
+/* The bar under each step: thick, and lit for steps already reached. */
+.shapetranslate-wizard-progress li::after {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	height: 8px;
+	background: #dcdcde;
+	content: "";
+	/* The bar sits over the link's lower edge; clicks on it reach the link. */
+	pointer-events: none;
+	transition: background-color 0.15s ease;
+}
+
+.shapetranslate-wizard-progress li:first-child::after {
+	border-radius: 4px 0 0 4px;
+}
+
+.shapetranslate-wizard-progress li:last-child::after {
+	border-radius: 0 4px 4px 0;
+}
+
+.shapetranslate-wizard-progress .is-complete::after,
+.shapetranslate-wizard-progress .is-current::after {
+	background: #2271b1;
+}
+
+.shapetranslate-wizard-progress li:not(.is-complete):not(.is-current):hover::after {
+	background: #9ec2e6;
+}
+
+.shapetranslate-wizard-progress .is-complete:hover::after {
+	background: #135e96;
+}
+
+.shapetranslate-wizard-progress-hint {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	margin: 10px 0 0;
+	color: #646970;
+	font-size: 12px;
+}
+
+.shapetranslate-wizard-progress-hint .dashicons {
+	width: 16px;
+	height: 16px;
+	font-size: 16px;
+}
+
+/* While a settings tab that was not loaded ahead, or a save, is on its way. */
+.shapetranslate-settings.is-loading form {
+	opacity: 0.5;
+	pointer-events: none;
+	transition: opacity 0.15s ease;
+}
+
+/* While the next step loads in place. */
+.shapetranslate-setup-wizard.is-loading .shapetranslate-wizard-content {
+	opacity: 0.5;
+	pointer-events: none;
+	transition: opacity 0.15s ease;
+}
+
+.shapetranslate-setup-wizard.is-loading .shapetranslate-wizard-progress {
+	cursor: progress;
+}
+
+/* Every step but the current one is a link, so any step can be revisited. */
+.shapetranslate-wizard-step {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	align-items: center;
+	padding: 0 8px 22px;
+	color: inherit;
+	text-decoration: none;
+}
+
+a.shapetranslate-wizard-step {
+	cursor: pointer;
+}
+
+a.shapetranslate-wizard-step:hover,
+a.shapetranslate-wizard-step:focus-visible {
+	color: #2271b1;
+	text-decoration: none;
+}
+
+a.shapetranslate-wizard-step:hover .shapetranslate-wizard-step__number {
+	transform: scale( 1.1 );
+}
+
+/* A click leaves no ring; only keyboard focus shows one. */
+a.shapetranslate-wizard-step:focus {
+	outline: none;
+	box-shadow: none;
+}
+
+a.shapetranslate-wizard-step:focus-visible {
+	border-radius: 2px;
+	box-shadow: 0 0 0 2px #2271b1;
+}
+
+.shapetranslate-wizard-step__number {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
@@ -282,6 +507,13 @@
 	border: 2px solid #8c8f94;
 	border-radius: 50%;
 	background: #f0f0f1;
+	transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+a.shapetranslate-wizard-step:hover .shapetranslate-wizard-step__number,
+a.shapetranslate-wizard-step:focus-visible .shapetranslate-wizard-step__number {
+	border-color: #2271b1;
+	color: #2271b1;
 }
 
 .shapetranslate-wizard-progress .is-complete,
@@ -290,8 +522,10 @@
 	color: #1d2327;
 }
 
-.shapetranslate-wizard-progress .is-complete span,
-.shapetranslate-wizard-progress .is-current span {
+.shapetranslate-wizard-progress .is-complete .shapetranslate-wizard-step__number,
+.shapetranslate-wizard-progress .is-current .shapetranslate-wizard-step__number,
+.shapetranslate-wizard-progress .is-complete a.shapetranslate-wizard-step:hover .shapetranslate-wizard-step__number,
+.shapetranslate-wizard-progress .is-complete a.shapetranslate-wizard-step:focus-visible .shapetranslate-wizard-step__number {
 	border-color: #2271b1;
 	background: #2271b1;
 	color: #fff;
@@ -469,12 +703,35 @@
 	max-width: 420px;
 }
 
+/* A flag and a two-letter code: no wider than that. */
 .column-shapetranslate_language {
-	width: 90px;
+	width: 64px;
 }
 
 .column-shapetranslate_translations {
 	width: 140px;
+}
+
+/*
+ * List tables use a fixed layout: columns with a width are served first and
+ * the title, which has none, gets what is left. With our two columns and
+ * another plugin's fixed-width columns (SEO noindex/nofollow/score, ...) that
+ * can be nothing, and the title breaks one letter per line. A share of the
+ * table keeps it readable; the percentage columns (author, categories, tags,
+ * date) give up the room in proportion. Stacked tables on small screens are
+ * left to core.
+ *
+ * SEOPress's "Title tag" and "Meta Desc." columns have no width either and
+ * collapse the same way, so they get a share too.
+ */
+@media screen and (min-width: 783px) {
+	.wp-list-table.fixed:has(.column-shapetranslate_translations) .column-title {
+		width: 20%;
+	}
+
+	.wp-list-table.fixed:has(.column-shapetranslate_translations) :is(.column-seopress_title, .column-seopress_desc) {
+		width: 10%;
+	}
 }
 
 .shapetranslate-list-language {
@@ -765,6 +1022,34 @@ a.shapetranslate-dashboard-state:hover,
 a.shapetranslate-dashboard-state:focus {
 	border-color: #2271b1;
 	color: #0a4b78;
+}
+
+/* A draft shown at once while the server is still creating it. */
+.shapetranslate-dashboard-state.is-working {
+	cursor: progress;
+	animation: shapetranslate-dashboard-pulse 1s ease-in-out infinite;
+}
+
+@keyframes shapetranslate-dashboard-pulse {
+	50% {
+		opacity: 0.45;
+	}
+}
+
+@media ( prefers-reduced-motion: reduce ) {
+	.shapetranslate-dashboard-state.is-working {
+		animation: none;
+		opacity: 0.6;
+	}
+}
+
+/* While a filter, search, sort, page, scan or save loads in place. */
+.shapetranslate-translation-dashboard.is-loading .wp-list-table,
+.shapetranslate-string-translation-page.is-loading .wp-list-table,
+.shapetranslate-string-translation-page.is-loading .shapetranslate-gettext-scan {
+	opacity: 0.5;
+	pointer-events: none;
+	transition: opacity 0.15s ease;
 }
 
 .shapetranslate-dashboard-unavailable {
@@ -1158,6 +1443,122 @@ a.shapetranslate-dashboard-state:focus {
 	max-width: 420px;
 }
 
+/* The picker and the Add button share one height. */
+.shapetranslate-wizard-add .shapetranslate-flag-select__toggle,
+.shapetranslate-wizard-add .shapetranslate-flag-select > select,
+.shapetranslate-wizard-add .button {
+	box-sizing: border-box;
+	height: 40px;
+	min-height: 40px;
+	margin: 0;
+}
+
+.shapetranslate-wizard-add .button {
+	display: inline-flex;
+	align-items: center;
+	padding-top: 0;
+	padding-bottom: 0;
+	line-height: 1;
+}
+
+/* A failed add is reported on its own line under the picker. */
+.shapetranslate-wizard-add__message {
+	flex: 1 0 100%;
+	margin: 0;
+	color: #b32d2e;
+}
+
+/* Confirmation modal used instead of the browser's own confirm box. */
+.shapetranslate-confirm-dialog {
+	box-sizing: border-box;
+	width: calc( 100% - 32px );
+	max-width: 440px;
+	padding: 0;
+	border: 0;
+	border-radius: 8px;
+	background: #fff;
+	color: #1d2327;
+	box-shadow: 0 12px 40px rgba( 0, 0, 0, 0.25 );
+}
+
+.shapetranslate-confirm-dialog[open] {
+	animation: shapetranslate-confirm-in 0.15s ease-out;
+}
+
+.shapetranslate-confirm-dialog::backdrop {
+	background: rgba( 29, 35, 39, 0.55 );
+}
+
+.shapetranslate-confirm-dialog__inner {
+	padding: 24px;
+}
+
+.shapetranslate-confirm-dialog__title {
+	margin: 0 0 8px;
+	font-size: 18px;
+	line-height: 1.4;
+}
+
+.shapetranslate-confirm-dialog__text {
+	margin: 0;
+	color: #50575e;
+	font-size: 14px;
+	line-height: 1.6;
+}
+
+.shapetranslate-confirm-dialog__actions {
+	display: flex;
+	gap: 8px;
+	justify-content: flex-end;
+	margin-top: 24px;
+}
+
+.shapetranslate-confirm-dialog .button.shapetranslate-confirm-dialog__danger {
+	border-color: #b32d2e;
+	background: #b32d2e;
+	color: #fff;
+}
+
+.shapetranslate-confirm-dialog .button.shapetranslate-confirm-dialog__danger:hover,
+.shapetranslate-confirm-dialog .button.shapetranslate-confirm-dialog__danger:focus {
+	border-color: #8a2424;
+	background: #8a2424;
+	color: #fff;
+}
+
+@keyframes shapetranslate-confirm-in {
+	from {
+		opacity: 0;
+		transform: translateY( 8px ) scale( 0.98 );
+	}
+
+	to {
+		opacity: 1;
+		transform: none;
+	}
+}
+
+@media ( prefers-reduced-motion: reduce ) {
+	.shapetranslate-confirm-dialog[open] {
+		animation: none;
+	}
+}
+
+/* A language already on screen while the server is still saving it. */
+.shapetranslate-wizard-languages tr.is-pending td {
+	color: #646970;
+}
+
+.shapetranslate-wizard-languages tr.is-pending .shapetranslate-flag {
+	opacity: 0.7;
+}
+
+.shapetranslate-wizard-languages tr.is-pending .spinner {
+	float: none;
+	margin: 0;
+	vertical-align: middle;
+}
+
 /* End 13. Setup wizard language list */
 
 /* ------------------------------------------------------------------------
@@ -1253,12 +1654,15 @@ a.shapetranslate-dashboard-state:focus {
 
 @media screen and ( max-width: 782px ) {
 	.shapetranslate-wizard-progress li {
-		padding-right: 2px;
-		padding-left: 2px;
 		font-size: 10px;
 	}
 
-	.shapetranslate-wizard-progress span {
+	.shapetranslate-wizard-progress .shapetranslate-wizard-step {
+		padding-right: 2px;
+		padding-left: 2px;
+	}
+
+	.shapetranslate-wizard-progress .shapetranslate-wizard-step__number {
 		width: 26px;
 		height: 26px;
 	}

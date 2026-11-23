@@ -179,6 +179,7 @@ final class NavigationMenuIntegration {
 		</p>
 		<?php $this->render_checkbox( $field, $item_id, 'hide_current', $settings['hide_current'], __( 'Hide current language', 'shapetranslate' ) ); ?>
 		<?php $this->render_checkbox( $field, $item_id, 'hide_missing', $settings['hide_missing'], __( 'Hide languages the site has no content in', 'shapetranslate' ) ); ?>
+		<?php $this->render_checkbox( $field, $item_id, 'force_home', $settings['force_home'], __( 'Link every language to its home page', 'shapetranslate' ) ); ?>
 		<?php $this->render_checkbox( $field, $item_id, 'show_flags', $settings['show_flags'], __( 'Show flags', 'shapetranslate' ) ); ?>
 		<?php $this->render_checkbox( $field, $item_id, 'toggle_flag_only', $settings['toggle_flag_only'], __( 'Dropdown: show only the flag for the selected language', 'shapetranslate' ) ); ?>
 		<?php $this->render_checkbox( $field, $item_id, 'show_disabled', $settings['show_disabled'], __( 'Show disabled languages as unavailable', 'shapetranslate' ) ); ?>
@@ -226,7 +227,7 @@ final class NavigationMenuIntegration {
 			)
 			: array();
 
-		foreach ( array( 'hide_current', 'hide_missing', 'show_flags', 'toggle_flag_only', 'show_disabled' ) as $boolean_key ) {
+		foreach ( array( 'hide_current', 'hide_missing', 'force_home', 'show_flags', 'toggle_flag_only', 'show_disabled' ) as $boolean_key ) {
 			$posted[ $boolean_key ] = isset( $posted[ $boolean_key ] );
 		}
 

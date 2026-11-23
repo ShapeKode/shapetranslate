@@ -22,7 +22,7 @@ final class OverviewModule implements ModuleInterface {
 	 *
 	 * @var string
 	 */
-	const PRO_URL = 'https://shapekode.com/product/shapetranslate';
+	const PRO_URL = 'https://shapetranslate.com/';
 
 	/**
 	 * Plugin documentation.

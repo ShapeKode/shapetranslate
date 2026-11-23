@@ -63,10 +63,15 @@ final class SiteEditorModule implements ModuleInterface {
 	 * {@inheritdoc}
 	 */
 	public function register() {
-		if ( ! $this->parts->is_available() ) {
-			return;
-		}
+		$this->parts->when_available( array( $this, 'add_hooks' ) );
+	}
 
+	/**
+	 * Hooks the module in once the theme is known to need it.
+	 *
+	 * @return void
+	 */
+	public function add_hooks() {
 		add_filter( 'shapetranslate_non_public_post_types', array( $this, 'declare_post_type' ) );
 		add_filter( 'shapetranslate_supported_post_types', array( $this, 'support_post_type' ) );
 		add_filter( 'shapetranslate_settings', array( $this, 'enable_part_translation' ) );

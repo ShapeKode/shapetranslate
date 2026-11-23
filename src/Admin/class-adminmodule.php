@@ -90,6 +90,7 @@ final class AdminModule implements ModuleInterface {
 		add_action( 'admin_post_shapetranslate_set_default_language', array( $this, 'set_default_language' ) );
 		add_action( 'admin_post_shapetranslate_toggle_language', array( $this, 'toggle_language' ) );
 		add_action( 'admin_post_shapetranslate_move_language', array( $this, 'move_language' ) );
+		add_action( 'wp_ajax_shapetranslate_reorder_languages', array( $this, 'ajax_reorder_languages' ) );
 	}
 
 	/**
@@ -261,7 +262,35 @@ final class AdminModule implements ModuleInterface {
 	}
 
 	/**
-	 * Moves a language one position.
+	 * Saves a dragged language order without reloading the page.
+	 *
+	 * The list carries every language in its new place, so one request settles
+	 * a move of any distance, where the arrow buttons take one reload per step.
+	 *
+	 * @return void
+	 */
+	public function ajax_reorder_languages() {
+		if ( ! current_user_can( self::capability() ) ) {
+			wp_send_json_error( array( 'message' => __( 'You are not allowed to manage languages.', 'shapetranslate' ) ), 403 );
+		}
+
+		check_ajax_referer( 'shapetranslate_reorder_languages' );
+
+		$ids = isset( $_POST['order'] ) && is_array( $_POST['order'] )
+			? array_map( 'sanitize_text_field', wp_unslash( $_POST['order'] ) )
+			: array();
+
+		$result = $this->language_manager->reorder( $ids );
+
+		if ( is_wp_error( $result ) ) {
+			wp_send_json_error( array( 'message' => $result->get_error_message() ), 400 );
+		}
+
+		wp_send_json_success();
+	}
+
+	/**
+	 * Moves a language one place up or down.
 	 *
 	 * @return void
 	 */

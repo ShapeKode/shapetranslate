@@ -12,9 +12,28 @@ use WP_Error;
 defined( 'ABSPATH' ) || exit;
 
 /**
- * Validates the plain-text registered-string contract.
+ * Validates the registered-string contract.
+ *
+ * Strings are plain text unless their owner declared them HTML through the
+ * `shapetranslate_string_format` filter, as a payment method description or an
+ * email's closing text is. An HTML string keeps the markup `wp_kses_post()`
+ * allows, both in its original and in every translation.
  */
 final class RegisteredStringValidator {
+
+	/**
+	 * Plain-text format.
+	 *
+	 * @var string
+	 */
+	const FORMAT_TEXT = 'text';
+
+	/**
+	 * Post-content HTML format.
+	 *
+	 * @var string
+	 */
+	const FORMAT_HTML = 'html';
 
 	/**
 	 * Maximum group length in bytes.
@@ -42,10 +61,11 @@ final class RegisteredStringValidator {
 	 *
 	 * @param mixed $group           Developer-defined group.
 	 * @param mixed $key             Stable key within the group.
-	 * @param mixed $original_string Original plain-text value.
+	 * @param mixed  $original_string Original value.
+	 * @param string $format          String format: text or html.
 	 * @return array<string, string>|WP_Error
 	 */
-	public function validate_registration( $group, $key, $original_string ) {
+	public function validate_registration( $group, $key, $original_string, $format = self::FORMAT_TEXT ) {
 		$identity = $this->validate_identity( $group, $key );
 
 		if ( is_wp_error( $identity ) ) {
@@ -56,7 +76,7 @@ final class RegisteredStringValidator {
 			return new WP_Error( 'invalid_registered_string', __( 'The original string must be plain text.', 'shapetranslate' ) );
 		}
 
-		$original_string = $this->sanitize_value( (string) $original_string );
+		$original_string = $this->sanitize_value( (string) $original_string, $format );
 
 		if ( '' === $original_string ) {
 			return new WP_Error( 'empty_registered_string', __( 'The original string cannot be empty.', 'shapetranslate' ) );
@@ -111,15 +131,16 @@ final class RegisteredStringValidator {
 	/**
 	 * Sanitizes an editable translation. Empty values remain empty for deletion.
 	 *
-	 * @param mixed $translation Submitted translation.
+	 * @param mixed  $translation Submitted translation.
+	 * @param string $format      String format: text or html.
 	 * @return string|WP_Error
 	 */
-	public function validate_translation( $translation ) {
+	public function validate_translation( $translation, $format = self::FORMAT_TEXT ) {
 		if ( ! is_scalar( $translation ) ) {
 			return new WP_Error( 'invalid_string_translation', __( 'A translation must be plain text.', 'shapetranslate' ) );
 		}
 
-		$translation = $this->sanitize_value( (string) $translation );
+		$translation = $this->sanitize_value( (string) $translation, $format );
 
 		if ( self::MAX_STRING_LENGTH < strlen( $translation ) ) {
 			return new WP_Error( 'string_translation_too_long', __( 'The translation is too long.', 'shapetranslate' ) );
@@ -142,17 +163,13 @@ final class RegisteredStringValidator {
 	 * @return string|WP_Error Empty when the translation should be removed.
 	 */
 	public function validate_gettext_translation( $translation, $original ) {
-		if ( ! is_scalar( $translation ) ) {
-			return new WP_Error( 'invalid_string_translation', __( 'A translation must be plain text.', 'shapetranslate' ) );
-		}
+		$translation = $this->validate_translation(
+			$translation,
+			$original !== wp_strip_all_tags( $original ) ? self::FORMAT_HTML : self::FORMAT_TEXT
+		);
 
-		$translation = wp_check_invalid_utf8( (string) $translation );
-		$translation = $original !== wp_strip_all_tags( $original )
-			? wp_kses_post( $translation )
-			: sanitize_textarea_field( $translation );
-
-		if ( self::MAX_STRING_LENGTH < strlen( $translation ) ) {
-			return new WP_Error( 'string_translation_too_long', __( 'The translation is too long.', 'shapetranslate' ) );
+		if ( is_wp_error( $translation ) ) {
+			return $translation;
 		}
 
 		if ( '' !== $translation && self::placeholders( $translation ) !== self::placeholders( $original ) ) {
@@ -193,12 +210,18 @@ final class RegisteredStringValidator {
 	}
 
 	/**
-	 * Sanitizes a plain-text multiline value.
+	 * Sanitizes a value for its format.
 	 *
-	 * @param string $value Raw value.
+	 * Plain text loses every tag, as before. HTML keeps what post content may
+	 * hold, the same rule WooCommerce applies to the settings it comes from.
+	 *
+	 * @param string $value  Raw value.
+	 * @param string $format String format: text or html.
 	 * @return string
 	 */
-	private function sanitize_value( $value ) {
-		return sanitize_textarea_field( wp_check_invalid_utf8( $value ) );
+	public function sanitize_value( $value, $format = self::FORMAT_TEXT ) {
+		$value = wp_check_invalid_utf8( (string) $value );
+
+		return self::FORMAT_HTML === $format ? trim( wp_kses_post( $value ) ) : sanitize_textarea_field( $value );
 	}
 }

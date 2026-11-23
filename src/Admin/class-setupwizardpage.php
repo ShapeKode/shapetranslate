@@ -141,61 +141,36 @@ final class SetupWizardPage {
 				</tr>
 			</thead>
 			<tbody>
-			<?php foreach ( $languages as $language ) : ?>
-				<?php
-				$make_default = sprintf(
-					/* translators: %s: language name. */
-					__( 'Make %s the default language', 'shapetranslate' ),
-					$language['native_name']
-				);
-				$confirm = sprintf(
-					/* translators: %s: language name. */
-					__( 'Remove %s? Content already assigned to it keeps its language until the content itself is deleted.', 'shapetranslate' ),
-					$language['native_name']
-				);
-				// The default language stays, so the site keeps the language its
-				// untranslated content is written in.
-				$is_default = $default === $language['id'];
-				?>
-				<tr>
-					<td>
-						<span class="shapetranslate-language-code">
-							<?php echo $this->flags->get_flag_html( $language ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sanitized by FlagRegistry::get_flag_html(). ?>
-							<?php echo esc_html( $language['native_name'] ); ?>
-						</span>
-					</td>
-					<td><code><?php echo esc_html( $language['locale'] ); ?></code></td>
-					<td><code><?php echo esc_html( $language['url_slug'] ); ?></code></td>
-					<td>
-						<input
-							type="radio"
-							name="default_language"
-							value="<?php echo esc_attr( $language['id'] ); ?>"
-							<?php checked( $default, $language['id'] ); ?>
-							aria-label="<?php echo esc_attr( $make_default ); ?>"
-						/>
-					</td>
-					<td>
-						<?php if ( ! $is_default ) : ?>
-							<a
-								class="shapetranslate-wizard-remove"
-								href="<?php echo esc_url( $this->remove_language_url( $language['id'] ) ); ?>"
-								data-shapetranslate-confirm="<?php echo esc_attr( $confirm ); ?>"
-							><?php esc_html_e( 'Remove', 'shapetranslate' ); ?></a>
-						<?php endif; ?>
-					</td>
-				</tr>
-			<?php endforeach; ?>
+			<?php
+			foreach ( $languages as $language ) {
+				$this->render_language_row( $language, $default );
+			}
+			?>
 			</tbody>
 		</table>
-		<div class="shapetranslate-wizard-add">
+		<div
+			class="shapetranslate-wizard-add"
+			data-shapetranslate-wizard-add
+			data-adding-text="<?php esc_attr_e( 'Adding…', 'shapetranslate' ); ?>"
+			data-error-text="<?php esc_attr_e( 'ShapeTranslate could not add that language. Please try again.', 'shapetranslate' ); ?>"
+			data-choose-text="<?php esc_attr_e( 'Select a language to add.', 'shapetranslate' ); ?>"
+			data-remove-error-text="<?php esc_attr_e( 'ShapeTranslate could not remove that language. Please try again.', 'shapetranslate' ); ?>"
+			data-remove-title="<?php esc_attr_e( 'Remove language?', 'shapetranslate' ); ?>"
+			data-remove-confirm="<?php esc_attr_e( 'Remove', 'shapetranslate' ); ?>"
+			data-remove-cancel="<?php esc_attr_e( 'Cancel', 'shapetranslate' ); ?>"
+		>
 			<label for="shapetranslate-add-language"><?php esc_html_e( 'Add a language', 'shapetranslate' ); ?></label>
 			<div class="shapetranslate-flag-select" data-shapetranslate-flag-select data-search-label="<?php esc_attr_e( 'Search languages', 'shapetranslate' ); ?>" data-empty-text="<?php esc_attr_e( 'No languages found.', 'shapetranslate' ); ?>">
 				<select id="shapetranslate-add-language" name="add_locale">
 					<option value=""><?php esc_html_e( 'Select a language', 'shapetranslate' ); ?></option>
 					<?php foreach ( $catalog as $locale => $language ) : ?>
 						<?php if ( ! in_array( $locale, $used, true ) ) : ?>
-							<option value="<?php echo esc_attr( $locale ); ?>" data-flag="<?php echo esc_url( $this->flags->get_flag_url( $language ) ); ?>"><?php echo esc_html( $language['name'] . ' - ' . $language['native_name'] ); ?></option>
+							<option
+								value="<?php echo esc_attr( $locale ); ?>"
+								data-flag="<?php echo esc_url( $this->flags->get_flag_url( $language ) ); ?>"
+								data-native-name="<?php echo esc_attr( $language['native_name'] ); ?>"
+								data-url-slug="<?php echo esc_attr( $language['url_slug'] ); ?>"
+							><?php echo esc_html( $language['name'] . ' - ' . $language['native_name'] ); ?></option>
 						<?php endif; ?>
 					<?php endforeach; ?>
 				</select>
@@ -203,6 +178,62 @@ final class SetupWizardPage {
 			<button type="submit" class="button" name="wizard_action" value="add"><?php esc_html_e( 'Add language', 'shapetranslate' ); ?></button>
 		</div>
 		<?php $this->form_end( __( 'Continue', 'shapetranslate' ), 1, 'continue' ); ?>
+		<?php
+	}
+
+	/**
+	 * Prints one row of the wizard's language table.
+	 *
+	 * Public because adding a language without leaving the page answers with
+	 * this same row, so the table looks the same whichever way it was built.
+	 *
+	 * @param array<string, mixed> $language   Language record.
+	 * @param string               $default_id Default language identifier.
+	 * @return void
+	 */
+	public function render_language_row( array $language, $default_id ) {
+		$make_default = sprintf(
+			/* translators: %s: language name. */
+			__( 'Make %s the default language', 'shapetranslate' ),
+			$language['native_name']
+		);
+		$confirm      = sprintf(
+			/* translators: %s: language name. */
+			__( 'Remove %s? Content already assigned to it keeps its language until the content itself is deleted.', 'shapetranslate' ),
+			$language['native_name']
+		);
+		// The default language stays, so the site keeps the language its
+		// untranslated content is written in.
+		$is_default = $default_id === $language['id'];
+		?>
+		<tr>
+			<td>
+				<span class="shapetranslate-language-code">
+					<?php echo $this->flags->get_flag_html( $language ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Sanitized by FlagRegistry::get_flag_html(). ?>
+					<?php echo esc_html( $language['native_name'] ); ?>
+				</span>
+			</td>
+			<td><code><?php echo esc_html( $language['locale'] ); ?></code></td>
+			<td><code><?php echo esc_html( $language['url_slug'] ); ?></code></td>
+			<td>
+				<input
+					type="radio"
+					name="default_language"
+					value="<?php echo esc_attr( $language['id'] ); ?>"
+					<?php checked( $default_id, $language['id'] ); ?>
+					aria-label="<?php echo esc_attr( $make_default ); ?>"
+				/>
+			</td>
+			<td>
+				<?php if ( ! $is_default ) : ?>
+					<a
+						class="shapetranslate-wizard-remove"
+						href="<?php echo esc_url( $this->remove_language_url( $language['id'] ) ); ?>"
+						data-shapetranslate-confirm="<?php echo esc_attr( $confirm ); ?>"
+					><?php esc_html_e( 'Remove', 'shapetranslate' ); ?></a>
+				<?php endif; ?>
+			</td>
+		</tr>
 		<?php
 	}
 
@@ -488,9 +519,26 @@ final class SetupWizardPage {
 		<ol class="shapetranslate-wizard-progress">
 		<?php
 		foreach ( $labels as $index => $label ) :
+			$step  = $index + 1;
+			$class = $step === $current ? 'is-current' : ( $step < $current ? 'is-complete' : '' );
 			?>
-			<?php $step = $index + 1; ?><li class="<?php echo $step === $current ? 'is-current' : ( $step < $current ? 'is-complete' : '' ); ?>" <?php echo $step === $current ? 'aria-current="step"' : ''; ?>><span><?php echo esc_html( $step ); ?></span><?php echo esc_html( $label ); ?></li><?php endforeach; ?>
+			<li class="<?php echo esc_attr( $class ); ?>">
+				<?php if ( $step === $current ) : ?>
+					<span class="shapetranslate-wizard-step" aria-current="step"><span class="shapetranslate-wizard-step__number"><?php echo esc_html( (string) $step ); ?></span><?php echo esc_html( $label ); ?></span>
+				<?php else : ?>
+					<?php
+					/* translators: %s: setup step name. */
+					$go_to = sprintf( __( 'Go to: %s', 'shapetranslate' ), $label );
+					?>
+					<a class="shapetranslate-wizard-step" href="<?php echo esc_url( admin_url( 'admin.php?page=shapetranslate-setup&step=' . $step ) ); ?>" title="<?php echo esc_attr( $go_to ); ?>"><span class="shapetranslate-wizard-step__number"><?php echo esc_html( (string) $step ); ?></span><?php echo esc_html( $label ); ?></a>
+				<?php endif; ?>
+			</li>
+		<?php endforeach; ?>
 		</ol>
+		<p class="shapetranslate-wizard-progress-hint">
+			<span class="dashicons dashicons-info-outline" aria-hidden="true"></span>
+			<?php esc_html_e( 'Click any step to jump to it. Changes on this step are saved only when you press the button below.', 'shapetranslate' ); ?>
+		</p>
 		<?php
 	}
 

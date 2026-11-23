@@ -98,10 +98,15 @@ final class SiteEditorRoutes implements ModuleInterface {
 	 * {@inheritdoc}
 	 */
 	public function register() {
-		if ( ! $this->templates->is_available() ) {
-			return;
-		}
+		$this->templates->when_available( array( $this, 'add_hooks' ) );
+	}
 
+	/**
+	 * Hooks the module in once the theme is known to need it.
+	 *
+	 * @return void
+	 */
+	public function add_hooks() {
 		add_action( 'rest_api_init', array( $this, 'register_routes' ) );
 	}
 

@@ -75,6 +75,7 @@ final class LanguageSwitcherWidget extends WP_Widget {
 			'layout'               => $defaults['layout'],
 			'unavailable_behavior' => $defaults['unavailable_behavior'],
 			'hide_current'         => $defaults['hide_current'],
+			'force_home'           => $defaults['force_home'],
 			'show_flags'           => $defaults['show_flags'],
 			'show_disabled'        => $defaults['show_disabled'],
 		);
@@ -96,6 +97,7 @@ final class LanguageSwitcherWidget extends WP_Widget {
 				'layout'               => $instance['layout'],
 				'unavailable_behavior' => $instance['unavailable_behavior'],
 				'hide_current'         => ! empty( $instance['hide_current'] ),
+				'force_home'           => ! empty( $instance['force_home'] ),
 				'show_flags'           => ! empty( $instance['show_flags'] ),
 				'show_disabled'        => ! empty( $instance['show_disabled'] ),
 				'context'              => 'widget',
@@ -150,6 +152,7 @@ final class LanguageSwitcherWidget extends WP_Widget {
 				'layout'               => isset( $new_instance['layout'] ) ? $new_instance['layout'] : '',
 				'unavailable_behavior' => isset( $new_instance['unavailable_behavior'] ) ? $new_instance['unavailable_behavior'] : '',
 				'hide_current'         => ! empty( $new_instance['hide_current'] ),
+				'force_home'           => ! empty( $new_instance['force_home'] ),
 				'show_flags'           => ! empty( $new_instance['show_flags'] ),
 				'show_disabled'        => ! empty( $new_instance['show_disabled'] ),
 			)
@@ -163,6 +166,7 @@ final class LanguageSwitcherWidget extends WP_Widget {
 			'layout'               => $normalized['layout'],
 			'unavailable_behavior' => $normalized['unavailable_behavior'],
 			'hide_current'         => $normalized['hide_current'],
+			'force_home'           => $normalized['force_home'],
 			'show_flags'           => $normalized['show_flags'],
 			'show_disabled'        => $normalized['show_disabled'],
 		);
@@ -215,6 +219,7 @@ final class LanguageSwitcherWidget extends WP_Widget {
 		);
 
 		$this->render_checkbox( 'hide_current', __( 'Hide current language', 'shapetranslate' ), ! empty( $instance['hide_current'] ) );
+		$this->render_checkbox( 'force_home', __( 'Link every language to its home page', 'shapetranslate' ), ! empty( $instance['force_home'] ) );
 		$this->render_checkbox( 'show_flags', __( 'Show flags', 'shapetranslate' ), ! empty( $instance['show_flags'] ) );
 		$this->render_checkbox( 'show_disabled', __( 'Show disabled languages as unavailable', 'shapetranslate' ), ! empty( $instance['show_disabled'] ) );
 	}

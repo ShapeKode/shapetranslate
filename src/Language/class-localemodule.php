@@ -57,6 +57,24 @@ final class LocaleModule implements ModuleInterface {
 	private $applied = null;
 
 	/**
+	 * Locale WordPress resolved before this module first answered.
+	 *
+	 * wp-settings.php stores what get_locale() returns in the global it reads
+	 * the next time, so after that point WordPress hands this filter the
+	 * locale this module answered instead of the site's own.
+	 *
+	 * @var string|null
+	 */
+	private $site_locale = null;
+
+	/**
+	 * Locales this module has answered with in place of the site's, as keys.
+	 *
+	 * @var array<string, bool>
+	 */
+	private $handed_out = array();
+
+	/**
 	 * Locale answered while refresh_locale() switches away from it.
 	 *
 	 * @var string|null
@@ -119,6 +137,53 @@ final class LocaleModule implements ModuleInterface {
 		 */
 		add_action( 'setup_theme', array( $this, 'apply_text_direction' ), 20 );
 		add_action( 'shapetranslate_request_language_changed', array( $this, 'apply_text_direction' ), 20 );
+
+		/*
+		 * The locale is settled by whoever asks first, which is often another
+		 * plugin long before the request is routed. Routing can still change
+		 * the answer: a query argument only read from the parsed query vars,
+		 * or a request that turns out to be a REST call once rest_api_loaded()
+		 * has run. Both points are checked so the locale follows. rest_api_init
+		 * is not one of them: any plugin that builds the REST server on init
+		 * fires it before the request is known to be a REST call.
+		 */
+		add_action( 'parse_request', array( $this, 'follow_routed_request' ), 100 );
+		add_filter( 'rest_pre_dispatch', array( $this, 'follow_rest_dispatch' ), 0 );
+	}
+
+	/**
+	 * Resolves the locale again before a REST call is dispatched.
+	 *
+	 * @param mixed $result Response to short-circuit with, passed through untouched.
+	 * @return mixed
+	 */
+	public function follow_rest_dispatch( $result ) {
+		$this->follow_routed_request();
+
+		return $result;
+	}
+
+	/**
+	 * Resolves the locale again once the request is routed, if it changed.
+	 *
+	 * @return void
+	 */
+	public function follow_routed_request() {
+		if ( null === $this->resolved || $this->resolving ) {
+			return;
+		}
+
+		$previous       = $this->resolved;
+		$this->resolved = null;
+		$current        = $this->resolve_request_locale();
+		$this->resolved = $previous;
+
+		if ( $current === $previous ) {
+			return;
+		}
+
+		$this->refresh_locale();
+		$this->apply_text_direction();
 	}
 
 	/**
@@ -153,9 +218,22 @@ final class LocaleModule implements ModuleInterface {
 			return $this->holding;
 		}
 
+		if ( null === $this->site_locale && is_string( $locale ) && '' !== $locale ) {
+			$this->site_locale = $locale;
+		}
+
 		$resolved = $this->resolve_request_locale();
 
 		if ( '' === $resolved ) {
+			/*
+			 * A request that leaves the locale alone is answered with the site's
+			 * own, not with one this module handed out earlier in the request
+			 * and WordPress has since written back into its global.
+			 */
+			if ( null !== $this->site_locale && is_string( $locale ) && isset( $this->handed_out[ $locale ] ) ) {
+				$locale = $this->site_locale;
+			}
+
 			$this->applied = is_string( $locale ) ? $locale : '';
 
 			return $locale;
@@ -173,6 +251,10 @@ final class LocaleModule implements ModuleInterface {
 		$applied  = is_string( $filtered ) && '' !== $filtered ? $filtered : $locale;
 
 		$this->applied = is_string( $applied ) ? $applied : '';
+
+		if ( '' !== $this->applied && $this->applied !== $this->site_locale ) {
+			$this->handed_out[ $this->applied ] = true;
+		}
 
 		return $applied;
 	}
