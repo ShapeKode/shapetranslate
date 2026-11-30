@@ -38,11 +38,6 @@ defined( 'ABSPATH' ) || exit;
  * consent texts and social network addresses) are translated through the
  * option translator, in the same group. The page and term options Blocksy keeps
  * in post and term meta are copied by the theme's own wpml-config.xml.
- *
- * Blocksy's WooCommerce texts (single product texts, the shop's load more label,
- * free shipping and reserved stock messages) are translated only when
- * `shapetranslate_blocksy_woocommerce_texts` says so, which ShapeTranslate Pro's
- * WooCommerce integration does.
  */
 final class BlocksyModule implements ModuleInterface {
 
@@ -134,23 +129,11 @@ final class BlocksyModule implements ModuleInterface {
 	);
 
 	/**
-	 * WooCommerce theme mods Blocksy reads straight from its settings.
-	 *
-	 * @var array<int, string>
-	 */
-	const WOOCOMMERCE_THEME_MOD_TEXTS = array(
-		'woo_load_more_label',
-		'free_not_enought_message',
-		'free_enought_message',
-		'woo_reserved_timer_message',
-	);
-
-	/**
-	 * Translation key prefix of Blocksy's single product texts.
+	 * Translation key prefix of Blocksy's single product texts, which are not covered.
 	 *
 	 * @var string
 	 */
-	const WOOCOMMERCE_KEY_PREFIX = 'single_product:';
+	const PRODUCT_KEY_PREFIX = 'single_product:';
 
 	/**
 	 * Theme mods and builder settings that hold markup.
@@ -222,22 +205,6 @@ final class BlocksyModule implements ModuleInterface {
 		 * @param bool $active Whether Blocksy is the active (parent) theme.
 		 */
 		return (bool) apply_filters( 'shapetranslate_blocksy_active', 'blocksy' === get_template() );
-	}
-
-	/**
-	 * Reports whether Blocksy's WooCommerce texts are translated.
-	 *
-	 * @return bool
-	 */
-	public static function translates_woocommerce() {
-		/**
-		 * Filters whether Blocksy's WooCommerce texts are translated.
-		 *
-		 * ShapeTranslate Pro's WooCommerce integration turns it on.
-		 *
-		 * @param bool $translate Whether the WooCommerce texts are translated.
-		 */
-		return (bool) apply_filters( 'shapetranslate_blocksy_woocommerce_texts', false );
 	}
 
 	/**
@@ -437,25 +404,21 @@ final class BlocksyModule implements ModuleInterface {
 	private function get_originals() {
 		if ( null === $this->originals ) {
 			$stored          = get_option( self::STRINGS_OPTION, array() );
-			$this->originals = $this->without_woocommerce( array_merge( is_array( $stored ) ? $stored : array(), $this->read_translation_keys() ) );
+			$this->originals = $this->without_product_texts( array_merge( is_array( $stored ) ? $stored : array(), $this->read_translation_keys() ) );
 		}
 
 		return $this->originals;
 	}
 
 	/**
-	 * Drops Blocksy's WooCommerce texts unless they are translated.
+	 * Leaves out the single product texts Blocksy lists.
 	 *
 	 * @param array<string, string> $texts Texts keyed by translation key.
 	 * @return array<string, string>
 	 */
-	private function without_woocommerce( array $texts ) {
-		if ( self::translates_woocommerce() ) {
-			return $texts;
-		}
-
+	private function without_product_texts( array $texts ) {
 		foreach ( array_keys( $texts ) as $key ) {
-			if ( 0 === strpos( (string) $key, self::WOOCOMMERCE_KEY_PREFIX ) ) {
+			if ( 0 === strpos( (string) $key, self::PRODUCT_KEY_PREFIX ) ) {
 				unset( $texts[ $key ] );
 			}
 		}
@@ -487,7 +450,7 @@ final class BlocksyModule implements ModuleInterface {
 			}
 		}
 
-		$texts = $this->without_woocommerce( $texts );
+		$texts = $this->without_product_texts( $texts );
 
 		ksort( $texts );
 
@@ -502,9 +465,7 @@ final class BlocksyModule implements ModuleInterface {
 	private function declarations() {
 		$keys = array();
 
-		$settings = self::translates_woocommerce() ? array_merge( self::THEME_MOD_TEXTS, self::WOOCOMMERCE_THEME_MOD_TEXTS ) : self::THEME_MOD_TEXTS;
-
-		foreach ( $settings as $setting ) {
+		foreach ( self::THEME_MOD_TEXTS as $setting ) {
 			$keys[ $setting ] = array();
 		}
 

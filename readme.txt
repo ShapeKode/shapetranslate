@@ -4,7 +4,7 @@ Tags: multilingual, language, localization, translation, translate
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.0
+Stable tag: 1.1.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,7 @@ The **built-in setup wizard** helps you configure your languages, choose a URL f
 
 ShapeTranslate supports **classic themes, block themes, Elementor, and several popular header and footer builders.**
 
-👉 [Demo](https://shapekode.com/product/shapetranslate-demo/) | [Try Admin Demo](https://shapekode.com/product/shapetranslate-demo/en/try-demo/) | [Documentation](https://shapetranslate.com/docs/) | [RoadMaps](https://shapetranslate.com/roadmap/) | [Get Pro](https://shapetranslate.com/) 👈
+👉 [Demo](https://shapekode.com/product/shapetranslate-demo/) | [Try Admin Demo](https://shapekode.com/product/shapetranslate-demo/en/try-demo/) | [Documentation](https://shapetranslate.com/docs/) | [RoadMaps](https://shapetranslate.com/roadmap/) | [Get Pro](https://shapetranslate.com/) | **[Download Polylang Migration Tool](https://shapetranslate.com/shapetranslate-migration-tools.zip)** 👈
 
 
 
@@ -45,7 +45,7 @@ https://www.youtube.com/watch?v=CZIrnl2VkKQ
 * **Language switchers:** Add language selection to menus, blocks, widgets, Elementor layouts, or a floating switcher.
 * **Translation synchronization:** Choose which supported fields and content properties stay synchronized across translations.
 * **String translation:** Translate the site title, tagline, and supported strings registered by themes and plugins.
-* **Multilingual SEO:** Generate language-specific URLs, `hreflang` links, and translated sitemap entries.
+* **Multilingual SEO:** Generate language-specific URLs, `hreflang` links, and translated entries in WordPress sitemaps.
 * **Right-to-left support:** Support RTL languages in the frontend and translation editor.
 * **Developer API:** Access language information and post or term translations through ShapeTranslate functions.
 
@@ -64,7 +64,7 @@ Saves time on translating your site with some very useful extra features such as
 * **Bricks Builder:** Translate Bricks pages, templates, components and query loops, with a Bricks language switcher element and AI translation of Bricks layouts.
 * **ACF / Secure Custom Fields:** Translate, copy or sync each field.
 * **Same URL slug** for posts or terms across languages, and **translated permalink bases** such as `/de/kategorie/`.
-* **Advanced SEO:** Language-aware Yoast, Rank Math and SEOPress sitemaps, translatable schema, Open Graph locale alternates, and breadcrumbs per language.
+* **Advanced SEO:** Language-aware Yoast, Rank Math, SEOPress and Slim SEO sitemaps, translatable schema, Open Graph locale alternates, and breadcrumbs per language.
 * **On-page editing** of titles, headings and paragraphs.
 * **Access to Priority Support for personalized assistance.**
 
@@ -87,7 +87,7 @@ Saves time on translating your site with some very useful extra features such as
 * Copy supported source content, taxonomies, public custom fields, featured images, and page templates into a new draft in the target language.
 * Link translations together so visitors and administrators can navigate between language versions.
 * View available translations and create or edit them from the content editing screen.
-* Manage translation status from a central Translations dashboard with search and filtering options.
+* See which translations exist or are missing in a central Translations dashboard with search and filtering options.
 * Filter post and term lists by language in the WordPress admin.
 * Translate media metadata, including alt text, captions, and descriptions, separately for each language while sharing the original media file.
 * Filter comment listings, recent comments, and comment feeds by the current language.
@@ -171,7 +171,8 @@ ShapeTranslate provides language-specific URLs and multilingual SEO signals to h
 * Output `hreflang` links, including `x-default`.
 * Set the appropriate HTML `lang` attribute.
 * Include translated content in WordPress sitemaps.
-* Integrate with Yoast SEO, Rank Math, and SEOPress.
+* Use the correct canonical URL with Yoast SEO, Rank Math, SEOPress, All in One SEO, Slim SEO, ThinkRank, and The SEO Framework.
+* Copy Yoast SEO, Rank Math, SEOPress, All in One SEO, Slim SEO, and ThinkRank fields into new translations, and translate their title and description templates.
 
 SEO behavior may depend on the active URL configuration, available translations, and other plugins installed on the website.
 
@@ -192,23 +193,23 @@ ShapeTranslate supports classic WordPress themes and block themes.
 
 ### Astra
 - Translate header/footer builder content, buttons, social labels, account texts, mobile menu and copyright.
-- Translate blog, archive, search, related posts and store labels.
+- Translate blog, archive, search and related posts labels.
 - Automatically redirect internal button and account links to translated pages.
 
 ### Kadence
-- Translate header/footer content, buttons, cart, search, mobile menu and social labels.
+- Translate header/footer content, buttons, search, mobile menu and social labels.
 - Support language-specific social network URLs.
 - Translate post meta and related posts titles.
 - Automatically redirect internal header and mobile button links to translated pages.
 
 ### Blocksy
 - Translate header/footer content, buttons, search, logo titles, tagline and copyright.
-- Translate blog, archive, hero, breadcrumb, cookie consent and related posts texts.
+- Translate blog, archive, hero, breadcrumb home text, cookie consent and related posts texts.
 - Support language-specific social network URLs.
 - Automatically redirect internal header button links to translated pages.
 
 ### OceanWP
-- Translate top bar, header, footer, mobile menu, breadcrumbs, search and blog content.
+- Translate top bar, header, footer, mobile menu, breadcrumb, search and blog texts.
 - Support language-specific social profile URLs.
 - Translate Customizer-selected header, footer, navigation and 404 templates, including child themes.
 
@@ -217,9 +218,15 @@ ShapeTranslate supports classic WordPress themes and block themes.
 - Translate blog, metadata and comment section texts.
 - Support child themes and automatically redirect internal button links to translated pages.
 
+### Hestia
+- Translate the front page sections: big title, section titles and subtitles, ribbon, contact area and pricing tables.
+- Translate slider, features, team, testimonials and clients bar items one by one.
+- Translate footer credits, blog read more text and scroll to top label.
+- Support child themes and automatically redirect internal button links to translated pages.
+
 ### GeneratePress
 - Preserve page layout settings across translations, including sidebars, footer widgets, content width and title visibility.
-- Sync layout changes and page templates between original and translated pages, including GP Premium elements.
+- Sync layout changes and page templates between original and translated pages, including the GP Premium Disable Elements settings.
 
 **Header and footer builders**
 
@@ -255,6 +262,8 @@ Compatibility applies to the supported integrations and workflows provided by Sh
 * Avoid additional page-output parsing for multilingual page rendering.
 * Support full-page caching by serving languages through their configured URLs.
 * Set the language cookie in the browser on cached pages.
+* LiteSpeed Cache: purge translations together and cache ESI blocks per language.
+* WP Fastest Cache: purge translations together and keep a separate cache per language domain.
 * Export and import ShapeTranslate settings as JSON to transfer configuration between websites.
 * Access language and translation information through the developer API.
 
@@ -263,6 +272,7 @@ Available developer functions include:
 * `shapetranslate_get_post()`
 * `shapetranslate_get_post_translations()`
 * `shapetranslate_current_language()`
+* `shapetranslate_is_language()`
 
 = What ShapeTranslate does not include =
 
@@ -272,7 +282,8 @@ ShapeTranslate focuses on manually creating and managing translations. The follo
 * WooCommerce-specific multilingual handling.
 * General translation of arbitrary custom-field values.
 * Translation of URL slugs.
-* Advanced translated schema management.
+* Translatable schema, Open Graph locale alternates, and breadcrumbs and home links per language for SEO plugins.
+* Language-aware sitemaps of Yoast SEO, Rank Math, SEOPress, and Slim SEO.
 * Translation of Elementor widget settings.
 * Translation of dynamic tag values.
 * Form translation.
@@ -282,13 +293,19 @@ Review the supported features and integrations before choosing ShapeTranslate fo
 
 = Privacy Policy =
 
-ShapeTranslate &#8211; Translate Multilingual Sites with AI uses [Appsero](https://appsero.com) SDK to collect some telemetry data upon user's confirmation. This helps us to troubleshoot problems faster & make product improvements.
+ShapeTranslate uses [Appsero](https://appsero.com) SDK to collect some telemetry data upon user's confirmation. This helps us to troubleshoot problems faster & make product improvements.
 
 Appsero SDK **does not gather any data by default.** The SDK only starts gathering basic telemetry data **when a user allows it via the admin notice**. We collect the data to ensure a great user experience for all our users.
 
 Integrating Appsero SDK **DOES NOT IMMEDIATELY** start gathering data, **without confirmation from users in any case.**
 
 Learn more about how [Appsero collects and uses this data](https://appsero.com/privacy-policy/).
+
+= ✨ Our Other Plugins =
+
+👉 **[ShapeBlock](https://wordpress.org/plugins/shapeblock/)** – Build pages in the block editor with Gutenberg blocks and a Header & Footer Builder.
+
+👉 **[ShapeOptions](https://wordpress.org/plugins/shapeoptions/)** – Add extra options to WooCommerce products, such as text, selects, dates, colors and file uploads.
 
 == Installation ==
 
@@ -342,7 +359,7 @@ ShapeTranslate supports Elementor pages, Elementor Pro Theme Builder templates a
 
 = Is ShapeTranslate compatible with SEO plugins? =
 
-ShapeTranslate integrates with Yoast SEO, Rank Math, and SEOPress. It provides language-specific URLs, `hreflang` links, the appropriate HTML language attribute, and translated sitemap entries.
+ShapeTranslate works with Yoast SEO, Rank Math, SEOPress, and Slim SEO. It sets the canonical URL of each language and copies their SEO fields into new translations. It also provides language-specific URLs, `hreflang` links, the appropriate HTML language attribute, and translated entries in WordPress sitemaps. Language-aware sitemaps of these SEO plugins, translatable schema, Open Graph locale alternates, and breadcrumbs and home links per language are available in ShapeTranslate Pro.
 
 = Does ShapeTranslate work with caching plugins? =
 
@@ -357,6 +374,38 @@ Yes. Open the Advanced settings tab to export your ShapeTranslate configuration 
 Visit the [ShapeTranslate product page](https://shapetranslate.com/) to explore the demo and product details.
 
 == Changelog ==
+
+= 1.1.3 =
+* New: Hestia integration.
+* New: `shapetranslate_is_language()` checks whether the current page is in a given language, for language-based conditions in themes and snippets.
+
+= 1.1.2 =
+* New: WP Fastest Cache integration.
+* New: LiteSpeed Cache integration.
+* New: ThinkRank integration.
+* New: Slim SEO integration.
+* New: SEOPress category and tag fields copied to translations.
+* Fix: SEOPress canonical URLs and redirections copied to translations.
+* Fix: SEOPress primary terms in translations.
+* New: Rank Math category and tag fields copied to translations.
+* New: All in One SEO integration.
+* Fix: Rank Math settings not translated.
+* New: Migration Tools page for Polylang.
+
+= 1.1.1 =
+* New: Drag and drop language reordering.
+* New: Add or remove languages in the Setup Wizard without a reload.
+* New: Language Switcher option to link to each language's home page.
+* New: HTML string support via `shapetranslate_string_format`.
+* New: Translated header and footer for classic themes with block template parts.
+* Improved: Unused default categories are deleted with their language.
+* Improved: Language redirects keep query arguments.
+* Fix: Correct language in REST API requests.
+* Fix: Language data mixing between sites on multisite.
+* Fix: Sitemaps redirected to a language URL.
+* Fix: Canonical URL of a translated posts page.
+* Fix: PHP notices on the fatal error page.
+* Fix: Widgets hidden while another multilingual plugin is active.
 
 = 1.1.0 =
 * New: Astra integration.

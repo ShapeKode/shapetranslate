@@ -5,7 +5,7 @@
  * Plugin URI:  https://shapekode.com/
  * Author:      ShapeKode
  * Author URI:  https://profiles.wordpress.org/shapekode22/
- * Version:     1.1.0
+ * Version:     1.1.2
  * Requires at least: 6.4
  * Requires PHP: 7.4
  * License:     GPLv2 or later
@@ -19,7 +19,15 @@
 
 defined( 'ABSPATH' ) || exit;
 
-defined( 'SHAPETRANSLATE_VERSION' ) || define( 'SHAPETRANSLATE_VERSION', '1.1.0' );
+/*
+ * Another edition is running. Continuing would load that edition's files from
+ * here, and an older copy of it may not have what this version expects.
+ */
+if ( defined( 'SHAPETRANSLATE_FILE' ) && SHAPETRANSLATE_FILE !== __FILE__ ) {
+	return;
+}
+
+defined( 'SHAPETRANSLATE_VERSION' ) || define( 'SHAPETRANSLATE_VERSION', '1.1.2' );
 defined( 'SHAPETRANSLATE_MINIMUM_PHP_VERSION' ) || define( 'SHAPETRANSLATE_MINIMUM_PHP_VERSION', '7.4' );
 defined( 'SHAPETRANSLATE_MINIMUM_WP_VERSION' ) || define( 'SHAPETRANSLATE_MINIMUM_WP_VERSION', '6.4' );
 defined( 'SHAPETRANSLATE_FILE' ) || define( 'SHAPETRANSLATE_FILE', __FILE__ );
@@ -73,13 +81,18 @@ function shapetranslate_appsero_init_tracker() {
 		return;
 	}
 
-	$client = new Appsero\Client( 'f2118804-3b85-405c-a489-c3bb6b902841', 'ShapeTranslate &#8211; Translate Multilingual Sites with AI', __FILE__ );
+	$client = new Appsero\Client( 'f2118804-3b85-405c-a489-c3bb6b902841', 'ShapeTranslate', __FILE__ );
 
 	// Active insights.
 	$client->insights()->init();
 }
 
 shapetranslate_appsero_init_tracker();
+
+// Before plugins_loaded: WP Fastest Cache answers cached pages while it loads.
+if ( class_exists( ShapeTranslate\Integrations\Cache\FastestCachePaths::class ) ) {
+	ShapeTranslate\Integrations\Cache\FastestCachePaths::register();
+}
 
 register_activation_hook( SHAPETRANSLATE_FILE, array( ShapeTranslate\Lifecycle\Activator::class, 'activate' ) );
 register_deactivation_hook( SHAPETRANSLATE_FILE, array( ShapeTranslate\Lifecycle\Deactivator::class, 'deactivate' ) );

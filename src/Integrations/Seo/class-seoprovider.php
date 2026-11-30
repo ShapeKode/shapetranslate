@@ -87,4 +87,48 @@ abstract class SeoProvider implements SeoProviderInterface {
 
 		return $keys;
 	}
+
+	/**
+	 * Returns the SEO fields of a term written for one language.
+	 *
+	 * @return array<int, string>
+	 */
+	public function get_term_translatable_fields() {
+		return array();
+	}
+
+	/**
+	 * Returns the SEO fields of a term carried across unchanged.
+	 *
+	 * @return array<int, string>
+	 */
+	public function get_term_copied_fields() {
+		return array();
+	}
+
+	/**
+	 * Reads one SEO field of a term.
+	 *
+	 * @param int    $term_id  Term ID.
+	 * @param string $taxonomy Taxonomy.
+	 * @param string $field    Field.
+	 * @return mixed Empty string when unset.
+	 */
+	public function get_term_field( $term_id, $taxonomy, $field ) {
+		return get_term_meta( absint( $term_id ), $field, true );
+	}
+
+	/**
+	 * Writes SEO fields of a term.
+	 *
+	 * @param int                  $term_id  Term ID.
+	 * @param string               $taxonomy Taxonomy.
+	 * @param array<string, mixed> $values   Values by field.
+	 * @return void
+	 */
+	public function update_term_fields( $term_id, $taxonomy, array $values ) {
+		foreach ( $values as $field => $value ) {
+			update_term_meta( absint( $term_id ), (string) $field, wp_slash( $value ) );
+		}
+	}
 }

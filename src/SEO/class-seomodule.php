@@ -101,6 +101,7 @@ final class SeoModule implements ModuleInterface {
 			'seopress_titles_canonical',
 			'aioseo_canonical_url',
 			'slim_seo_canonical_url',
+			'thinkrank_canonical_url',
 			'the_seo_framework_rel_canonical_output',
 		);
 
@@ -132,6 +133,7 @@ final class SeoModule implements ModuleInterface {
 			'AIOSEO_VERSION',
 			'AIOSEOP_VERSION',
 			'SLIM_SEO_VER',
+			'THINKRANK_VERSION',
 			'THE_SEO_FRAMEWORK_VERSION',
 			'SMARTCRAWL_VERSION',
 			'SQ_VERSION',

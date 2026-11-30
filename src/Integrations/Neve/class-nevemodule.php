@@ -30,10 +30,6 @@ defined( 'ABSPATH' ) || exit;
  * Button links that name a page of the site lead to that page's translation,
  * unless a translator gave the link a different address. Neve keeps the theme
  * mods it read once, so the copy is emptied when the reader's language is known.
- *
- * Neve's WooCommerce texts are translated only when
- * `shapetranslate_neve_woocommerce_texts` says so, which ShapeTranslate Pro's
- * WooCommerce integration does.
  */
 final class NeveModule implements ModuleInterface {
 
@@ -63,13 +59,6 @@ final class NeveModule implements ModuleInterface {
 		'neve_post_comment_form_title',
 		'neve_post_comment_form_button_text',
 	);
-
-	/**
-	 * WooCommerce theme mods that hold text.
-	 *
-	 * @var array<int, string>
-	 */
-	const WOOCOMMERCE_TEXT_SETTINGS = array( 'neve_exclusive_products_title', 'neve_sale_tag_text' );
 
 	/**
 	 * Theme mods that hold markup, as patterns.
@@ -139,22 +128,6 @@ final class NeveModule implements ModuleInterface {
 		 * @param bool $active Whether Neve is the active (parent) theme.
 		 */
 		return (bool) apply_filters( 'shapetranslate_neve_active', 'neve' === get_template() );
-	}
-
-	/**
-	 * Reports whether Neve's WooCommerce texts are translated.
-	 *
-	 * @return bool
-	 */
-	public static function translates_woocommerce() {
-		/**
-		 * Filters whether Neve's WooCommerce texts are translated.
-		 *
-		 * ShapeTranslate Pro's WooCommerce integration turns it on.
-		 *
-		 * @param bool $translate Whether the WooCommerce texts are translated.
-		 */
-		return (bool) apply_filters( 'shapetranslate_neve_woocommerce_texts', false );
 	}
 
 	/**
@@ -305,10 +278,9 @@ final class NeveModule implements ModuleInterface {
 	 * @return array<string, mixed>
 	 */
 	private function declarations() {
-		$settings = self::translates_woocommerce() ? array_merge( self::TEXT_SETTINGS, self::WOOCOMMERCE_TEXT_SETTINGS ) : self::TEXT_SETTINGS;
-		$keys     = array();
+		$keys = array();
 
-		foreach ( $settings as $setting ) {
+		foreach ( self::TEXT_SETTINGS as $setting ) {
 			$keys[ $setting ] = array();
 		}
 

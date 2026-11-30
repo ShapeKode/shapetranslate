@@ -35,10 +35,6 @@ defined( 'ABSPATH' ) || exit;
  * The header, footer, top bar, navigation, social and 404 templates chosen in
  * the Customizer show their translation in the reader's language, as OceanWP
  * does with Polylang, when one is published.
- *
- * OceanWP's WooCommerce texts are translated only when
- * `shapetranslate_oceanwp_woocommerce_texts` says so, which ShapeTranslate
- * Pro's WooCommerce integration does.
  */
 final class OceanWPModule implements ModuleInterface {
 
@@ -86,28 +82,6 @@ final class OceanWPModule implements ModuleInterface {
 		'osp_side_panel_open_btn_text',
 		'osp_close_button_text',
 		'osf_text',
-	);
-
-	/**
-	 * WooCommerce theme mods that hold text.
-	 *
-	 * @var array<int, string>
-	 */
-	const WOOCOMMERCE_TEXT_SETTINGS = array(
-		'ocean_woo_menu_icon_custom_link',
-		'ocean_woo_off_canvas_filter_text',
-		'ocean_woo_infinite_scroll_last_text',
-		'ocean_woo_infinite_scroll_error_text',
-		'ocean_woo_pagination_load_more_text',
-		'ocean_woo_pagination_load_more_no_more_posts_text',
-		'ocean_shop_msg_text',
-		'ocean_woo_single_cond_msg_text',
-		// Ocean Product Sharing popup.
-		'owp_popup_title_text',
-		'owp_popup_content',
-		'owp_popup_continue_btn_text',
-		'owp_popup_cart_btn_text',
-		'owp_popup_bottom_text',
 	);
 
 	/**
@@ -180,22 +154,6 @@ final class OceanWPModule implements ModuleInterface {
 		 * @param bool $active Whether OceanWP is the active (parent) theme.
 		 */
 		return (bool) apply_filters( 'shapetranslate_oceanwp_active', 'oceanwp' === get_template() );
-	}
-
-	/**
-	 * Reports whether OceanWP's WooCommerce texts are translated.
-	 *
-	 * @return bool
-	 */
-	public static function translates_woocommerce() {
-		/**
-		 * Filters whether OceanWP's WooCommerce texts are translated.
-		 *
-		 * ShapeTranslate Pro's WooCommerce integration turns it on.
-		 *
-		 * @param bool $translate Whether the WooCommerce texts are translated.
-		 */
-		return (bool) apply_filters( 'shapetranslate_oceanwp_woocommerce_texts', false );
 	}
 
 	/**
@@ -291,10 +249,9 @@ final class OceanWPModule implements ModuleInterface {
 	 * @return array<string, mixed>
 	 */
 	private function declarations() {
-		$settings = self::translates_woocommerce() ? array_merge( self::TEXT_SETTINGS, self::WOOCOMMERCE_TEXT_SETTINGS ) : self::TEXT_SETTINGS;
-		$keys     = array();
+		$keys = array();
 
-		foreach ( $settings as $setting ) {
+		foreach ( self::TEXT_SETTINGS as $setting ) {
 			$keys[ $setting ] = array();
 		}
 

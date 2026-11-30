@@ -40,6 +40,7 @@ final class SeoPressProvider extends SeoProvider {
 			'_seopress_social_twitter_title',
 			'_seopress_social_twitter_desc',
 			'_seopress_analysis_target_kw',
+			'_seopress_robots_breadcrumbs',
 		);
 	}
 
@@ -55,6 +56,10 @@ final class SeoPressProvider extends SeoProvider {
 			'_seopress_social_fb_img_attachment_id',
 			'_seopress_social_twitter_img',
 			'_seopress_social_twitter_img_attachment_id',
+			'_seopress_social_fb_img_width',
+			'_seopress_social_fb_img_height',
+			'_seopress_social_twitter_img_width',
+			'_seopress_social_twitter_img_height',
 			'_seopress_robots_index',
 			'_seopress_robots_follow',
 			'_seopress_robots_imageindex',
@@ -67,13 +72,18 @@ final class SeoPressProvider extends SeoProvider {
 	/**
 	 * {@inheritdoc}
 	 *
-	 * SEOPress offers one primary term, for the built-in category taxonomy, so
-	 * the key is named outright rather than built per taxonomy.
+	 * SEOPress keeps the primary category under a key of its own, shared with
+	 * product categories (SeoPressModule), and since 10.4 the primary term of
+	 * every other taxonomy under a key ending with its name.
 	 */
 	public function get_primary_term_meta_keys() {
-		return taxonomy_exists( 'category' )
-			? array( '_seopress_robots_primary_cat' => 'category' )
-			: array();
+		$keys = $this->primary_term_keys( '_seopress_robots_primary_term_' );
+
+		if ( taxonomy_exists( 'category' ) ) {
+			$keys['_seopress_robots_primary_cat'] = 'category';
+		}
+
+		return $keys;
 	}
 
 	/**
@@ -103,6 +113,41 @@ final class SeoPressProvider extends SeoProvider {
 					'seopress_social_knowledge_name' => true,
 				),
 			),
+		);
+	}
+
+	/**
+	 * {@inheritdoc}
+	 */
+	public function get_term_translatable_fields() {
+		return array(
+			'_seopress_titles_title',
+			'_seopress_titles_desc',
+			'_seopress_social_fb_title',
+			'_seopress_social_fb_desc',
+			'_seopress_social_twitter_title',
+			'_seopress_social_twitter_desc',
+			'_seopress_robots_breadcrumbs',
+		);
+	}
+
+	/**
+	 * {@inheritdoc}
+	 */
+	public function get_term_copied_fields() {
+		return array(
+			'_seopress_social_fb_img',
+			'_seopress_social_fb_img_attachment_id',
+			'_seopress_social_twitter_img',
+			'_seopress_social_twitter_img_attachment_id',
+			'_seopress_social_fb_img_width',
+			'_seopress_social_fb_img_height',
+			'_seopress_social_twitter_img_width',
+			'_seopress_social_twitter_img_height',
+			'_seopress_robots_index',
+			'_seopress_robots_follow',
+			'_seopress_robots_imageindex',
+			'_seopress_robots_snippet',
 		);
 	}
 }

@@ -358,7 +358,8 @@ final class WidgetLanguageModule implements ModuleInterface {
 	 * @return string Empty outside a rendered page, where every widget is kept.
 	 */
 	private function page_language_id() {
-		if ( ! $this->url_manager->background()->scopes_rendered_page() ) {
+		// While another multilingual plugin routes the site, it decides what each page shows.
+		if ( ! $this->url_manager->is_frontend_routing_enabled() || ! $this->url_manager->background()->scopes_rendered_page() ) {
 			return '';
 		}
 

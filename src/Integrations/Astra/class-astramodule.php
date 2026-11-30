@@ -27,7 +27,7 @@ defined( 'ABSPATH' ) || exit;
  *   credits, which keep their markup;
  * - button texts, account texts, the mobile menu label and social icon labels;
  * - search, archive and single post titles and descriptions, the read more and
- *   related posts texts, and the WooCommerce and Easy Digital Downloads labels.
+ *   related posts texts, and the Easy Digital Downloads labels.
  *
  * The group is the one Astra's own wpml-config.xml is read into, so strings
  * registered from that file keep their translations. Button and account links
@@ -333,11 +333,7 @@ final class AstraModule implements ModuleInterface {
 			'ast-dynamic-archive-*-custom-title',
 			'ast-dynamic-archive-*-custom-description',
 			'ast-dynamic-single-*-author-prefix-label',
-			// Stores.
-			'woo-cart-button-text',
-			'woo-header-cart-label-display',
-			'single-product-shipping-text',
-			'single-product-payment-text',
+			// Easy Digital Downloads.
 			'edd-archive-add-to-cart-button-text',
 			'edd-archive-variable-button-text',
 		);
@@ -349,9 +345,6 @@ final class AstraModule implements ModuleInterface {
 		foreach ( array( 'header-account-login-link', 'header-account-logout-link', 'header-main-rt-section-button-link-option' ) as $setting ) {
 			$keys[ $setting ] = $url;
 		}
-
-		// The payment icons under a WooCommerce product, each with a label.
-		$keys['single-product-payment-list'] = array( 'items' => array( '*' => array( 'label' => array() ) ) );
 
 		return $keys;
 	}

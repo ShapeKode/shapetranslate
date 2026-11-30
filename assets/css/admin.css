@@ -1836,3 +1836,40 @@ a.shapetranslate-dashboard-state:focus {
 }
 
 /* End 16. Overview */
+
+/* Migration Tools download page */
+
+.shapetranslate-migration-columns {
+	display: grid;
+	grid-template-columns: repeat( auto-fit, minmax( 320px, 1fr ) );
+	gap: 16px;
+}
+
+.shapetranslate-migration-card {
+	padding: 20px 24px;
+	background: #fff;
+	border: 1px solid #dcdcde;
+	border-radius: 8px;
+}
+
+.shapetranslate-migration-card h2 {
+	margin: 0 0 12px;
+}
+
+.shapetranslate-migration-card ul,
+.shapetranslate-migration-card ol {
+	margin: 0 0 0 20px;
+}
+
+.shapetranslate-migration-card ul {
+	list-style: disc;
+}
+
+.shapetranslate-migration-card li {
+	margin-bottom: 8px;
+}
+
+.shapetranslate-migration-note {
+	margin: 12px 0 0;
+	color: #646970;
+}

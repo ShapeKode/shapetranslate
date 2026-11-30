@@ -84,16 +84,20 @@ final class RankMathProvider extends SeoProvider {
 		return array(
 			'Rank Math' => array(
 				'rank-math-options-titles'  => array(
-					'pt_*_title'                 => true,
-					'pt_*_description'           => true,
-					'tax_*_title'                => true,
-					'tax_*_description'          => true,
-					'author_archive_title'       => true,
-					'author_archive_description' => true,
-					'date_archive_title'         => true,
-					'date_archive_description'   => true,
-					'search_title'               => true,
-					'404_title'                  => true,
+					'pt_*_title'                    => true,
+					'pt_*_description'              => true,
+					'tax_*_title'                   => true,
+					'tax_*_description'             => true,
+					'author_archive_title'          => true,
+					'author_archive_description'    => true,
+					'date_archive_title'            => true,
+					'date_archive_description'      => true,
+					'search_title'                  => true,
+					'404_title'                     => true,
+					'homepage_title'                => true,
+					'homepage_description'          => true,
+					'homepage_facebook_title'       => true,
+					'homepage_facebook_description' => true,
 				),
 				'rank-math-options-general' => array(
 					'breadcrumbs_separator'      => true,
@@ -102,8 +106,43 @@ final class RankMathProvider extends SeoProvider {
 					'breadcrumbs_archive_format' => true,
 					'breadcrumbs_search_format'  => true,
 					'breadcrumbs_404_label'      => true,
+					'toc_block_title'            => true,
 				),
 			),
+		);
+	}
+
+	/**
+	 * {@inheritdoc}
+	 *
+	 * Rank Math stores a term's fields as term meta under the same keys as a post's.
+	 */
+	public function get_term_translatable_fields() {
+		return array(
+			'rank_math_title',
+			'rank_math_description',
+			'rank_math_focus_keyword',
+			'rank_math_breadcrumb_title',
+			'rank_math_facebook_title',
+			'rank_math_facebook_description',
+			'rank_math_twitter_title',
+			'rank_math_twitter_description',
+		);
+	}
+
+	/**
+	 * {@inheritdoc}
+	 */
+	public function get_term_copied_fields() {
+		return array(
+			'rank_math_facebook_image',
+			'rank_math_facebook_image_id',
+			'rank_math_twitter_image',
+			'rank_math_twitter_image_id',
+			'rank_math_twitter_use_facebook',
+			'rank_math_twitter_card_type',
+			'rank_math_robots',
+			'rank_math_advanced_robots',
 		);
 	}
 }

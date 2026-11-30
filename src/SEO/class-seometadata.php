@@ -337,6 +337,18 @@ final class SeoMetadata {
 			return $canonical;
 		}
 
+		// A canonical that already names another language was set that way on
+		// purpose, for example a translation pointing at its original. Rewriting
+		// its prefix named an address that does not exist. Host routing is left
+		// out: there every address on the main host reads as a language.
+		if ( ! $this->url_manager->uses_host_routing() ) {
+			$named = $this->url_manager->get_url_language_id( $canonical );
+
+			if ( '' !== $named && isset( $current['id'] ) && $named !== (string) $current['id'] ) {
+				return $canonical;
+			}
+		}
+
 		$prefixed = $this->url_manager->prefix_url( $canonical, $current );
 
 		/**

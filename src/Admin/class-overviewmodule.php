@@ -32,11 +32,25 @@ final class OverviewModule implements ModuleInterface {
 	const DOCS_URL = 'https://shapekode.com/product/shapetranslate/shapetranslate-documentation';
 
 	/**
+	 * Download of the Migration Tools add-on.
+	 *
+	 * @var string
+	 */
+	const MIGRATION_TOOLS_URL = 'https://shapetranslate.com/shapetranslate-migration-tools.zip';
+
+	/**
 	 * Registered admin screen hook suffix.
 	 *
 	 * @var string
 	 */
 	private $hook_suffix = '';
+
+	/**
+	 * Hook suffix of the Migration Tools download page.
+	 *
+	 * @var string
+	 */
+	private $migration_hook_suffix = '';
 
 	/** {@inheritdoc} */
 	public function register() {
@@ -114,6 +128,18 @@ final class OverviewModule implements ModuleInterface {
 		 * through plugin_basename(), which can mangle an external URL. A slug
 		 * with no page hook is printed as the link itself.
 		 */
+		// The add-on replaces this page with its own, on the same slug, once it is active.
+		if ( ! defined( 'SHAPETRANSLATE_MIGRATION_TOOLS_VERSION' ) ) {
+			$this->migration_hook_suffix = (string) add_submenu_page(
+				'shapetranslate',
+				esc_html__( 'Migration Tools', 'shapetranslate' ),
+				esc_html__( 'Migration Tools', 'shapetranslate' ),
+				AdminModule::capability(),
+				'shapetranslate-migration-tools',
+				array( $this, 'render_migration_tools' )
+			);
+		}
+
 		global $submenu;
 
 		if ( current_user_can( AdminModule::capability() ) ) {
@@ -169,7 +195,7 @@ final class OverviewModule implements ModuleInterface {
 	 * @return void
 	 */
 	public function enqueue_assets( $hook_suffix ) {
-		if ( '' === $this->hook_suffix || $this->hook_suffix !== $hook_suffix ) {
+		if ( '' === $hook_suffix || ! in_array( $hook_suffix, array( $this->hook_suffix, $this->migration_hook_suffix ), true ) ) {
 			return;
 		}
 
@@ -231,6 +257,60 @@ final class OverviewModule implements ModuleInterface {
 			<p class="shapetranslate-overview-footer">
 				<a class="button button-primary" href="<?php echo esc_url( $pro_url ); ?>" target="_blank" rel="noopener noreferrer"><?php esc_html_e( 'Get Pro', 'shapetranslate' ); ?></a>
 			</p>
+		</div>
+		<?php
+	}
+
+	/**
+	 * Renders the Migration Tools page, shown until the add-on is active.
+	 *
+	 * @return void
+	 */
+	public function render_migration_tools() {
+		if ( ! current_user_can( AdminModule::capability() ) ) {
+			wp_die(
+				esc_html__( 'You are not allowed to access this page.', 'shapetranslate' ),
+				'',
+				array( 'response' => 403 )
+			);
+		}
+		?>
+		<div class="wrap shapetranslate-overview shapetranslate-migration">
+			<h1><?php esc_html_e( 'Migration Tools', 'shapetranslate' ); ?></h1>
+
+			<div class="shapetranslate-overview-intro">
+				<div>
+					<h2><?php esc_html_e( 'Migrate from Polylang to ShapeTranslate', 'shapetranslate' ); ?></h2>
+					<p><?php esc_html_e( 'Using Polylang or Polylang Pro? The Migration Tools add-on copies your languages and translations into ShapeTranslate, so you do not have to translate anything again.', 'shapetranslate' ); ?></p>
+				</div>
+				<a class="button button-primary button-hero" href="<?php echo esc_url( self::MIGRATION_TOOLS_URL ); ?>"><?php esc_html_e( 'Download Migration Tools', 'shapetranslate' ); ?></a>
+			</div>
+
+			<div class="shapetranslate-migration-columns">
+				<div class="shapetranslate-migration-card">
+					<h2><?php esc_html_e( 'What it moves', 'shapetranslate' ); ?></h2>
+					<ul>
+						<li><?php esc_html_e( 'Languages and language settings', 'shapetranslate' ); ?></li>
+						<li><?php esc_html_e( 'Posts, pages and custom post types', 'shapetranslate' ); ?></li>
+						<li><?php esc_html_e( 'Categories, tags and custom taxonomies', 'shapetranslate' ); ?></li>
+						<li><?php esc_html_e( 'Menus and widgets', 'shapetranslate' ); ?></li>
+						<li><?php esc_html_e( 'Blocks and custom fields', 'shapetranslate' ); ?></li>
+						<li><?php esc_html_e( 'String translations', 'shapetranslate' ); ?></li>
+						<li><?php esc_html_e( 'WooCommerce orders and customers (Polylang for WooCommerce)', 'shapetranslate' ); ?></li>
+					</ul>
+				</div>
+
+				<div class="shapetranslate-migration-card">
+					<h2><?php esc_html_e( 'How it works', 'shapetranslate' ); ?></h2>
+					<ol>
+						<li><?php esc_html_e( 'Download the add-on, then upload and activate it on the Plugins screen.', 'shapetranslate' ); ?></li>
+						<li><?php esc_html_e( 'Open ShapeTranslate → Migration Tools and review the Polylang data it finds.', 'shapetranslate' ); ?></li>
+						<li><?php esc_html_e( 'Make a database backup and start the migration.', 'shapetranslate' ); ?></li>
+						<li><?php esc_html_e( 'Check your site, then deactivate Polylang.', 'shapetranslate' ); ?></li>
+					</ol>
+					<p class="shapetranslate-migration-note"><?php esc_html_e( 'Your Polylang data is copied, never changed.', 'shapetranslate' ); ?></p>
+				</div>
+			</div>
 		</div>
 		<?php
 	}

@@ -18,8 +18,8 @@ defined( 'ABSPATH' ) || exit;
 /**
  * Translates what Kadence keeps in its Customizer settings.
  *
- * Kadence's header and footer builder, its social links, post meta labels and
- * WooCommerce product extras are written in the Customizer and stored as theme
+ * Kadence's header and footer builder, its social links and post meta labels
+ * are written in the Customizer and stored as theme
  * mods, so translating a page never reaches them. Every text the site owner can
  * type there is a string in the theme's group on the Strings screen, read in the
  * visitor's language while a page renders:
@@ -29,9 +29,7 @@ defined( 'ABSPATH' ) || exit;
  *   label, the footer social title and social icon labels;
  * - the addresses of the social networks, so a language can link its own page;
  * - post meta labels (author, date, updated date, categories) of every post type
- *   and the related posts title;
- * - the WooCommerce product extras, when `shapetranslate_kadence_woocommerce_texts`
- *   says so, which ShapeTranslate Pro's WooCommerce integration does.
+ *   and the related posts title.
  *
  * The group is the one Kadence's own wpml-config.xml is read into, so strings
  * registered from that file keep their translations. Theme mods are stored under
@@ -144,22 +142,6 @@ final class KadenceModule implements ModuleInterface {
 		 * @param bool $active Whether Kadence is the active (parent) theme.
 		 */
 		return (bool) apply_filters( 'shapetranslate_kadence_active', 'kadence' === get_template() );
-	}
-
-	/**
-	 * Reports whether Kadence's WooCommerce texts are translated.
-	 *
-	 * @return bool
-	 */
-	public static function translates_woocommerce() {
-		/**
-		 * Filters whether Kadence's WooCommerce product extras are translated.
-		 *
-		 * ShapeTranslate Pro's WooCommerce integration turns it on.
-		 *
-		 * @param bool $translate Whether the WooCommerce texts are translated.
-		 */
-		return (bool) apply_filters( 'shapetranslate_kadence_woocommerce_texts', false );
 	}
 
 	/**
@@ -370,21 +352,6 @@ final class KadenceModule implements ModuleInterface {
 			'dateUpdatedLabel' => array(),
 			'categoriesLabel'  => array(),
 		);
-
-		// WooCommerce single product extras.
-		if ( self::translates_woocommerce() ) {
-			$keys['product_content_element_price']    = array( 'shipping_statement' => array() );
-			$keys['product_content_element_payments'] = array( 'title' => array() );
-			// Listed by number: `feature_<n>_icon` holds an icon name.
-			$keys['product_content_element_extras'] = array(
-				'title'     => array(),
-				'feature_1' => array(),
-				'feature_2' => array(),
-				'feature_3' => array(),
-				'feature_4' => array(),
-				'feature_5' => array(),
-			);
-		}
 
 		/**
 		 * Filters the Kadence theme mods that are translatable.

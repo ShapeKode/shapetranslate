@@ -45,6 +45,8 @@ use ShapeTranslate\Infrastructure\DatabaseTranslationRepository;
 use ShapeTranslate\Infrastructure\OptionsLanguageRepository;
 use ShapeTranslate\Integrations\Elementor\ElementorCompatibility;
 use ShapeTranslate\Integrations\Cache\CacheCompatibilityModule;
+use ShapeTranslate\Integrations\Cache\FastestCacheModule;
+use ShapeTranslate\Integrations\Cache\LiteSpeedModule;
 use ShapeTranslate\Integrations\Elementor\ElementorModule;
 use ShapeTranslate\Integrations\Elementor\ElementorSiteEditor;
 use ShapeTranslate\Integrations\Elementor\ElementorThemeBuilder;
@@ -67,14 +69,24 @@ use ShapeTranslate\Integrations\GeneratePress\GeneratePressModule;
 use ShapeTranslate\Integrations\Blocksy\BlocksyModule;
 use ShapeTranslate\Integrations\OceanWP\OceanWPModule;
 use ShapeTranslate\Integrations\Neve\NeveModule;
+use ShapeTranslate\Integrations\Hestia\HestiaModule;
 use ShapeTranslate\Integrations\JegKit\JegKitDashboard;
 use ShapeTranslate\Integrations\JegKit\JegKitModule;
 use ShapeTranslate\Integrations\JegKit\JegKitTemplates;
 use ShapeTranslate\Integrations\RoyalAddons\RoyalAddonsModule;
 use ShapeTranslate\Integrations\RoyalAddons\RoyalAddonsTemplates;
+use ShapeTranslate\Integrations\Seo\AioseoModule;
+use ShapeTranslate\Integrations\Seo\AioseoProvider;
+use ShapeTranslate\Integrations\Seo\RankMathModule;
 use ShapeTranslate\Integrations\Seo\RankMathProvider;
 use ShapeTranslate\Integrations\Seo\SeoMetaModule;
+use ShapeTranslate\Integrations\Seo\SeoPressModule;
 use ShapeTranslate\Integrations\Seo\SeoPressProvider;
+use ShapeTranslate\Integrations\Seo\SeoTermsModule;
+use ShapeTranslate\Integrations\Seo\SlimSeoModule;
+use ShapeTranslate\Integrations\Seo\SlimSeoProvider;
+use ShapeTranslate\Integrations\Seo\ThinkRankModule;
+use ShapeTranslate\Integrations\Seo\ThinkRankProvider;
 use ShapeTranslate\Integrations\Seo\YoastSeoProvider;
 use ShapeTranslate\Integrations\SiteEditor\SiteEditorModule;
 use ShapeTranslate\Integrations\SiteEditor\SiteEditorSidebar;
@@ -434,12 +446,21 @@ final class Plugin {
 					new YoastSeoProvider(),
 					new RankMathProvider(),
 					new SeoPressProvider(),
+					new SlimSeoProvider(),
+					new AioseoProvider(),
+					new ThinkRankProvider(),
 				),
 				$this->term_translation_manager,
 				$this->workflow_settings,
 				$option_strings,
 				$this->language_manager
 			),
+			new SlimSeoModule(),
+			new AioseoModule( $this->string_manager, $this->term_translation_manager ),
+			new SeoTermsModule( array( new RankMathProvider(), new SeoPressProvider(), new SlimSeoProvider(), new ThinkRankProvider() ) ),
+			new RankMathModule(),
+			new SeoPressModule( $this->term_translation_manager ),
+			new ThinkRankModule( $this->string_manager, $this->term_translation_manager ),
 			new TranslationLifecycleModule( $this->post_translation_manager ),
 			new TermTranslationLifecycleModule( $this->term_translation_manager ),
 			new DefaultTermModule(
@@ -463,6 +484,10 @@ final class Plugin {
 				$this->language_url_manager,
 				$this->post_translation_manager
 			),
+
+			new LiteSpeedModule( $this->post_translation_manager, $this->language_url_manager ),
+
+			new FastestCacheModule( $this->post_translation_manager, $this->term_translation_manager, $this->language_url_manager ),
 
 			new HostOriginModule( $this->language_url_manager ),
 
@@ -609,6 +634,9 @@ final class Plugin {
 
 			// Does nothing unless Neve is the active theme.
 			new NeveModule( $option_strings, $this->language_url_manager ),
+
+			// Does nothing unless Hestia is the active theme.
+			new HestiaModule( $this->language_url_manager, $this->string_manager ),
 
 			new SiteEditorModule( $template_parts, $this->language_url_manager ),
 			new TemplateResolver( $templates, $this->language_url_manager ),

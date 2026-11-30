@@ -47,6 +47,10 @@ if ( ! function_exists( 'shapetranslate_get_language' ) ) {
 	 * A record contains `id`, `name`, `native_name`, `locale`, `language_code`,
 	 * `url_slug`, `is_rtl`, and `enabled`.
 	 *
+	 * It returns an array, not a slug. To compare the current language with a
+	 * code, use shapetranslate_current_language() (returns the slug, e.g. `en`)
+	 * or shapetranslate_is_language( 'en' ).
+	 *
 	 * @param mixed $language Optional language reference. Empty means current.
 	 * @return array<string, mixed>|null Language record, or null when unknown.
 	 */
@@ -159,6 +163,42 @@ if ( ! function_exists( 'shapetranslate_current_language' ) ) {
 	 */
 	function shapetranslate_current_language( $field = 'slug' ) {
 		return shapetranslate_get_language_field( shapetranslate_get_language(), $field );
+	}
+}
+
+if ( ! function_exists( 'shapetranslate_is_language' ) ) {
+	/**
+	 * Checks whether the current request is in one of the given languages.
+	 *
+	 * Use this for conditional logic, for example a different sidebar per
+	 * language:
+	 *
+	 *     if ( shapetranslate_is_language( 'id' ) ) { ... }
+	 *     if ( shapetranslate_is_language( array( 'en', 'en_GB' ) ) ) { ... }
+	 *
+	 * Each reference may be a URL slug, language code, locale, or language ID.
+	 *
+	 * @param mixed $language Language reference, or a list of references.
+	 * @return bool True when the current language matches one of them.
+	 */
+	function shapetranslate_is_language( $language ) {
+		$current = shapetranslate_get_language();
+
+		if ( ! is_array( $current ) || ! isset( $current['id'] ) ) {
+			return false;
+		}
+
+		$references = is_array( $language ) && ! isset( $language['id'] ) ? $language : array( $language );
+
+		foreach ( $references as $reference ) {
+			$record = shapetranslate_get_language( $reference );
+
+			if ( is_array( $record ) && isset( $record['id'] ) && (string) $record['id'] === (string) $current['id'] ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 }
 
