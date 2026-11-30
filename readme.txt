@@ -36,6 +36,7 @@ Learn how to set up languages, create translations, and add a language switcher:
 
 https://www.youtube.com/watch?v=CZIrnl2VkKQ
 
+
 = Key features =
 
 * **Unlimited languages:** Add languages from the WordPress language catalog or configure custom languages.

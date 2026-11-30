@@ -68,6 +68,7 @@ use ShapeTranslate\Integrations\Kadence\KadenceModule;
 use ShapeTranslate\Integrations\GeneratePress\GeneratePressModule;
 use ShapeTranslate\Integrations\Blocksy\BlocksyModule;
 use ShapeTranslate\Integrations\OceanWP\OceanWPModule;
+use ShapeTranslate\Integrations\Oxygen\OxygenModule;
 use ShapeTranslate\Integrations\Neve\NeveModule;
 use ShapeTranslate\Integrations\Hestia\HestiaModule;
 use ShapeTranslate\Integrations\JegKit\JegKitDashboard;
@@ -648,6 +649,7 @@ final class Plugin {
 			new NavigationMenuRoutes( $navigation_menus, $this->language_manager ),
 
 			new ElementorWidgetModule(),
+			new OxygenModule( $this->post_translation_manager, $this->language_url_manager ),
 			new SyncModule(
 				$this->translation_synchronizer,
 				$this->post_translation_manager,
