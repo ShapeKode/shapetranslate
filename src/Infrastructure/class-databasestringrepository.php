@@ -40,6 +40,20 @@ final class DatabaseStringRepository implements StringRepositoryInterface {
 	const CACHE_GROUP = 'shapetranslate_strings';
 
 	/**
+	 * Most strings one group preload reads.
+	 *
+	 * @var int
+	 */
+	const PRIME_GROUP_LIMIT = 500;
+
+	/**
+	 * Group and language pairs already preloaded in this request.
+	 *
+	 * @var array<string, bool>
+	 */
+	private $primed_groups = array();
+
+	/**
 	 * Creates or upgrades registered-string tables.
 	 *
 	 * @return void
@@ -224,11 +238,20 @@ final class DatabaseStringRepository implements StringRepositoryInterface {
 
 		$definitions = array();
 		$unresolved  = array();
+		$cache_keys  = array();
 
 		foreach ( $string_ids as $string_id ) {
-			$cached = wp_cache_get( $this->definition_cache_key( $string_id ), self::CACHE_GROUP, false, $found );
+			$cache_keys[ $string_id ] = $this->definition_cache_key( $string_id );
+		}
 
-			if ( $found && is_array( $cached ) && isset( $cached['found'] ) ) {
+		// One request to a persistent object cache instead of one per string: every page checks
+		// all of its registered strings here when it ends. Cached values are always arrays.
+		$cached_values = wp_cache_get_multiple( array_values( $cache_keys ), self::CACHE_GROUP );
+
+		foreach ( $cache_keys as $string_id => $cache_key ) {
+			$cached = isset( $cached_values[ $cache_key ] ) ? $cached_values[ $cache_key ] : false;
+
+			if ( is_array( $cached ) && isset( $cached['found'] ) ) {
 				if ( ! empty( $cached['found'] ) && isset( $cached['record'] ) && is_array( $cached['record'] ) ) {
 					$definitions[ $string_id ] = $cached['record'];
 				}
@@ -466,6 +489,109 @@ final class DatabaseStringRepository implements StringRepositoryInterface {
 		return isset( $translations[ $string_id ][ $language_id ] )
 			? $translations[ $string_id ][ $language_id ]
 			: null;
+	}
+
+	/**
+	 * Finds one translated value, preloading its string group on a cache miss.
+	 *
+	 * A page resolves many strings of the same group (widgets, endpoints, URL
+	 * bases, field labels). The first miss loads the whole group for the language
+	 * in one query, so the rest come from the object cache instead of one query each.
+	 *
+	 * @param string $group       String group.
+	 * @param string $string_id   Deterministic string ID.
+	 * @param string $language_id Stable language ID.
+	 * @return string|null
+	 */
+	public function find_group_translation( $group, $string_id, $language_id ) {
+		$language_ids = $this->normalize_language_ids( array( $language_id ) );
+
+		if ( ! $this->is_valid_id( $string_id ) || empty( $language_ids ) ) {
+			return null;
+		}
+
+		$language_id = $language_ids[0];
+		$cache_key   = $this->translation_cache_key( $string_id, $language_id );
+
+		wp_cache_get( $cache_key, self::CACHE_GROUP, false, $found );
+
+		if ( ! $found ) {
+			$this->prime_group( $group, $language_id );
+
+			wp_cache_get( $cache_key, self::CACHE_GROUP, false, $found );
+
+			// A group larger than one preload: read the next slice, starting at this string.
+			if ( ! $found && ! empty( $this->primed_groups[ $language_id . '|' . $group ] ) ) {
+				$this->prime_group_slice( $group, $language_id, $string_id );
+			}
+		}
+
+		return $this->find_translation( $string_id, $language_id );
+	}
+
+	/**
+	 * Loads the translations of one string group for one language in one query.
+	 *
+	 * Strings without a translation are cached as missing too, the same way a
+	 * single lookup caches them. A group larger than the limit is read only up
+	 * to it; find_group_translation() then reads the rest in slices of the same
+	 * size, each starting at the string that missed.
+	 *
+	 * @param string $group       String group.
+	 * @param string $language_id Stable language ID.
+	 * @return void
+	 */
+	public function prime_group( $group, $language_id ) {
+		$language_ids = $this->normalize_language_ids( array( $language_id ) );
+
+		if ( ! is_string( $group ) || '' === $group || empty( $language_ids ) ) {
+			return;
+		}
+
+		$language_id = $language_ids[0];
+		$primed_key  = $language_id . '|' . $group;
+
+		if ( isset( $this->primed_groups[ $primed_key ] ) ) {
+			return;
+		}
+
+		// True marks a group the first query could not hold whole.
+		$this->primed_groups[ $primed_key ] = self::PRIME_GROUP_LIMIT <= $this->prime_group_slice( $group, $language_id, '' );
+	}
+
+	/**
+	 * Loads up to the limit of a group's translations, in string ID order from one string on.
+	 *
+	 * @param string $group       String group.
+	 * @param string $language_id Normalized language ID.
+	 * @param string $from_id     First string ID to read, or empty for the start of the group.
+	 * @return int Number of strings read.
+	 */
+	private function prime_group_slice( $group, $language_id, $from_id ) {
+		global $wpdb;
+
+		$rows = $wpdb->get_results(
+			$wpdb->prepare(
+				'SELECT s.string_id, t.translation FROM %i AS s LEFT JOIN %i AS t ON t.string_id = s.string_id AND t.language_id = %s WHERE s.string_group = %s AND s.string_id >= %s ORDER BY s.string_id LIMIT %d',
+				self::strings_table(),
+				self::translations_table(),
+				$language_id,
+				$group,
+				$from_id,
+				self::PRIME_GROUP_LIMIT
+			),
+			ARRAY_A
+		);
+
+		foreach ( (array) $rows as $row ) {
+			wp_cache_set(
+				$this->translation_cache_key( $row['string_id'], $language_id ),
+				array( 'value' => null === $row['translation'] ? null : (string) $row['translation'] ),
+				self::CACHE_GROUP
+			);
+		}
+
+		return count( (array) $rows );
 	}
 
 	/**

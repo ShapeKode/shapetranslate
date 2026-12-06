@@ -110,6 +110,9 @@ final class Installer {
 
 		self::install();
 
+		// Every hierarchical taxonomy has registered by the end of `init`.
+		add_action( 'init', array( self::class, 'clear_term_hierarchies' ), PHP_INT_MAX );
+
 		/**
 		 * Fires after ShapeTranslate upgrades its core schema.
 		 *
@@ -117,5 +120,21 @@ final class Installer {
 		 * @param string $target_version    Installed version.
 		 */
 		do_action( 'shapetranslate_upgraded', $installed_version, SHAPETRANSLATE_VERSION );
+	}
+
+	/**
+	 * Drops the cached parent/children map of every hierarchical taxonomy.
+	 *
+	 * WordPress keeps one `{taxonomy}_children` option for all languages. Before
+	 * the language filter left `get => all` queries alone, that map could be
+	 * rebuilt from one language's terms, so parents in the others lost their
+	 * children. WordPress builds it again, complete, the next time it is needed.
+	 *
+	 * @return void
+	 */
+	public static function clear_term_hierarchies() {
+		foreach ( get_taxonomies( array( 'hierarchical' => true ) ) as $taxonomy ) {
+			delete_option( $taxonomy . '_children' );
+		}
 	}
 }

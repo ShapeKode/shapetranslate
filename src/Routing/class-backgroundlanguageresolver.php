@@ -251,9 +251,11 @@ final class BackgroundLanguageResolver {
 	private function read_signals() {
 
 		if ( $this->is_rest_request() ) {
-			return $this->get_argument_language_id(
+			$language_id = $this->get_argument_language_id(
 				array( $this->url_manager->get_public_query_var(), LanguageUrlManager::QUERY_VAR )
 			);
+
+			return '' === $language_id ? $this->get_prefixed_rest_language_id() : $language_id;
 		}
 
 		/*
@@ -272,6 +274,23 @@ final class BackgroundLanguageResolver {
 		$language_id = $this->get_argument_language_id( array( $this->url_manager->get_public_query_var() ) );
 
 		return '' === $language_id ? $this->get_calling_page_language_id() : $language_id;
+	}
+
+	/**
+	 * Returns the language a REST request names with its address, as in `/fr/wp-json/...`.
+	 *
+	 * The language prefix rule hands the slug over as a query variable.
+	 *
+	 * @return string Language identifier, or an empty string.
+	 */
+	private function get_prefixed_rest_language_id() {
+		global $wp;
+
+		if ( ! $wp instanceof \WP || ! isset( $wp->query_vars[ LanguageUrlManager::QUERY_VAR ] ) || ! is_scalar( $wp->query_vars[ LanguageUrlManager::QUERY_VAR ] ) ) {
+			return '';
+		}
+
+		return $this->url_manager->resolve_language_id( (string) $wp->query_vars[ LanguageUrlManager::QUERY_VAR ] );
 	}
 
 	/**

@@ -240,6 +240,12 @@ final class AdminLanguageFilterModule implements ModuleInterface {
 			return $clauses;
 		}
 
+		// `get => all` is how `_get_term_hierarchy()` rebuilds the hierarchy
+		// cache every language shares, so it must see the terms of all of them.
+		if ( is_array( $args ) && isset( $args['get'] ) && 'all' === $args['get'] ) {
+			return $clauses;
+		}
+
 		$taxonomy = (string) reset( $taxonomies );
 
 		if (

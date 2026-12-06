@@ -117,6 +117,8 @@ use ShapeTranslate\Navigation\NavigationMenuRoutes;
 use ShapeTranslate\Navigation\NavigationMenus;
 use ShapeTranslate\Navigation\NavigationModule;
 use ShapeTranslate\Rest\RestLanguageModule;
+use ShapeTranslate\Rest\RestLanguagesController;
+use ShapeTranslate\Rest\RestSettingsController;
 use ShapeTranslate\Routing\HostOriginModule;
 use ShapeTranslate\Routing\LanguageDetectionModule;
 use ShapeTranslate\Routing\LanguageUrlManager;
@@ -284,6 +286,17 @@ final class Plugin {
 		if ( $this->booted ) {
 			return;
 		}
+
+		// These options are not autoloaded but read on every request: load them in one query.
+		wp_prime_option_caches(
+			array(
+				'shapetranslate_language_registry',
+				'shapetranslate_settings',
+				'shapetranslate_workflow_settings',
+				'shapetranslate_gettext_domains',
+				'shapetranslate_rewrite_signature',
+			)
+		);
 
 		Installer::maybe_upgrade();
 
@@ -530,6 +543,15 @@ final class Plugin {
 				$this->term_translation_manager,
 				$this->language_manager,
 				$this->language_url_manager
+			),
+			new RestLanguagesController( $this->language_manager ),
+			new RestSettingsController(
+				$this->plugin_settings,
+				$this->workflow_settings,
+				$this->language_manager,
+				$post_type_support,
+				$taxonomy_support,
+				$this->term_translation_manager
 			),
 			new SeoModule( $this->seo_metadata ),
 			new SitemapModule(

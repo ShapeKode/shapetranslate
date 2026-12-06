@@ -47,10 +47,12 @@ final class CoreStringCatalog {
 	public static function declarations() {
 		$declarations = array(
 			self::SITE_CONTEXT   => array(
-				'blogname'        => true,
-				'blogdescription' => true,
-				'date_format'     => true,
-				'time_format'     => true,
+				'blogname'                  => true,
+				'blogdescription'           => true,
+				'date_format'               => true,
+				'time_format'               => true,
+				// Bookmark dates of the Links Manager; WPML translated it too.
+				'links_updated_date_format' => true,
 			),
 			self::WIDGET_CONTEXT => array(
 

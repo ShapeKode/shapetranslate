@@ -37,7 +37,7 @@ final class RoutingModule implements ModuleInterface {
 	 *
 	 * @var string
 	 */
-	const REWRITE_SCHEMA_VERSION = '2';
+	const REWRITE_SCHEMA_VERSION = '3';
 
 	/**
 	 * Language URL service.
@@ -980,8 +980,16 @@ final class RoutingModule implements ModuleInterface {
 			return $clauses;
 		}
 
+		/*
+		 * `get => all` asks for every term on purpose: `_get_term_hierarchy()`
+		 * builds the `{taxonomy}_children` option that way, and that option is
+		 * shared by all languages. Narrowed to the language of whichever page
+		 * rebuilt it, a parent term in any other language would lose its children
+		 * and its archive would list only the posts filed directly under it.
+		 */
 		if ( is_array( $args )
 			&& ( ! empty( $args['object_ids'] )
+				|| ( isset( $args['get'] ) && 'all' === $args['get'] )
 				|| ! empty( $args['shapetranslate_skip_language_filter'] )
 				|| ! empty( $args[ SitemapModule::QUERY_MARKER ] ) )
 		) {
@@ -1741,6 +1749,15 @@ final class RoutingModule implements ModuleInterface {
 		if ( preg_match( '/wp-sitemap/i', $regex ) ) {
 			return false !== strpos( $query, 'sitemap=$matches[' )
 				&& $this->settings->is_sitemap_split_enabled();
+		}
+
+		/*
+		 * The REST API answers under each language's prefix too, as WPML's did
+		 * (`/fr/wp-json/...`), so addresses saved while WPML ran keep working and
+		 * the request is in that language. `rest_url()` keeps its single root.
+		 */
+		if ( preg_match( '#^\^?' . preg_quote( rest_get_url_prefix(), '#' ) . '(?:/|$)#', $regex ) ) {
+			return true;
 		}
 
 		return ! preg_match(

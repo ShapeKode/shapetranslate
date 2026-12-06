@@ -203,8 +203,8 @@ final class LiteSpeedModule implements ModuleInterface {
 	public function purge_post( $post_id ) {
 		$post_id = is_scalar( $post_id ) ? absint( $post_id ) : 0;
 
-		if ( 0 < $post_id && 'publish' === get_post_status( $post_id ) ) {
-			do_action( 'litespeed_purge_post', $post_id );
+		if ( 0 < $post_id && 'publish' === get_post_status( $post_id ) && is_callable( array( 'LiteSpeed\Purge', 'cls' ) ) ) {
+			\LiteSpeed\Purge::cls()->purge_post( $post_id );
 		}
 	}
 
@@ -431,8 +431,8 @@ final class LiteSpeedModule implements ModuleInterface {
 	 * @return void
 	 */
 	private function send_purge( array $tags ) {
-		if ( $this->is_caching() ) {
-			do_action( 'litespeed_purge', $tags );
+		if ( $this->is_caching() && is_callable( array( 'LiteSpeed\Purge', 'add' ) ) ) {
+			\LiteSpeed\Purge::add( $tags );
 		}
 	}
 

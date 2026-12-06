@@ -986,6 +986,9 @@ final class PostTranslationManager {
 	private function filter_usable_translations( array $translations ) {
 		$unusable = array( 'auto-draft', 'trash' );
 
+		// One query for every uncached member instead of one get_post() each.
+		_prime_post_caches( array_map( 'absint', array_values( $translations ) ), false, false );
+
 		foreach ( $translations as $language_id => $post_id ) {
 			$post = get_post( $post_id );
 

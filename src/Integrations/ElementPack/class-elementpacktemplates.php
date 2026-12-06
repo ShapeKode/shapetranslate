@@ -280,6 +280,21 @@ final class ElementPackTemplates {
 	 */
 	public function set_template_ids( array $ids ) {
 		wp_cache_set( self::CACHE_KEY, $ids );
+
+		// A persistent object cache would keep this language's answer for the next request,
+		// and requests that do not resolve templates (previews, admin) would read it.
+		if ( ! has_action( 'shutdown', array( $this, 'forget_template_ids' ) ) ) {
+			add_action( 'shutdown', array( $this, 'forget_template_ids' ) );
+		}
+	}
+
+	/**
+	 * Drops the translated identifiers once the request that resolved them ends.
+	 *
+	 * @return void
+	 */
+	public function forget_template_ids() {
+		wp_cache_delete( self::CACHE_KEY );
 	}
 
 	/**

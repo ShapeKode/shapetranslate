@@ -193,7 +193,10 @@ final class StringManager {
 			return $original;
 		}
 
-		$translation     = $this->repository->find_translation( $string_id, $language['id'] );
+		// The database repository preloads the string's group on a miss; other repositories look up one string.
+		$translation     = method_exists( $this->repository, 'find_group_translation' )
+			? $this->repository->find_group_translation( $identity['string_group'], $string_id, $language['id'] )
+			: $this->repository->find_translation( $string_id, $language['id'] );
 		$has_translation = null !== $translation;
 		$value           = $has_translation ? $translation : $original;
 

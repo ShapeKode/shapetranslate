@@ -4,7 +4,7 @@ Tags: multilingual, language, localization, translation, translate
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.2
+Stable tag: 1.1.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,9 +22,10 @@ The **built-in setup wizard** helps you configure your languages, choose a URL f
 
 ShapeTranslate supports **classic themes, block themes, Elementor, and several popular header and footer builders.**
 
-👉 [Demo](https://shapekode.com/product/shapetranslate-demo/) | [Try Admin Demo](https://shapekode.com/product/shapetranslate-demo/en/try-demo/) | [Documentation](https://shapetranslate.com/docs/) | [RoadMaps](https://shapetranslate.com/roadmap/) | [Get Pro](https://shapetranslate.com/) | **[Download Polylang Migration Tool](https://shapetranslate.com/shapetranslate-migration-tools.zip)** 👈
+👉 [Demo](https://shapekode.com/product/shapetranslate-demo/) | [Try Admin Demo](https://shapekode.com/product/shapetranslate-demo/en/try-demo/) | [Documentation](https://shapetranslate.com/docs/) | [RoadMaps](https://shapetranslate.com/roadmap/) | [Get Pro](https://shapetranslate.com/) | **[Facebook Community](https://www.facebook.com/groups/shapekode)** 👈
 
-
+**Moving from Polylang or WPML?** The free Migration Tools add-on moves your languages, translations, menus and strings from Polylang or WPML to ShapeTranslate without starting over. WPML migration requires [ShapeTranslate Pro](https://shapetranslate.com/pricing/).
+**[Download Polylang & WPML Migration Tool](https://shapetranslate.com/shapetranslate-migration-tools.zip)**
 
 = Overview and features =
 
@@ -67,7 +68,13 @@ Saves time on translating your site with some very useful extra features such as
 * **Same URL slug** for posts or terms across languages, and **translated permalink bases** such as `/de/kategorie/`.
 * **Advanced SEO:** Language-aware Yoast, Rank Math, SEOPress and Slim SEO sitemaps, translatable schema, Open Graph locale alternates, and breadcrumbs per language.
 * **On-page editing** of titles, headings and paragraphs.
+* **WPML migration:** Move languages, translations, menus, language switchers, strings and WooCommerce Multilingual currencies from WPML to ShapeTranslate.
+* **MCP Server:** Connect Claude, ChatGPT, Gemini or Cursor and manage languages and translations by chat. Read only by default, with a full activity log.
 * **Access to Priority Support for personalized assistance.**
+
+See how the MCP Server translates a WordPress site by chatting with AI:
+
+https://www.youtube.com/watch?v=JCcfVs5fwAc
 
 [Get ShapeTranslate Pro](https://shapetranslate.com/)
 
@@ -192,42 +199,18 @@ ShapeTranslate supports classic WordPress themes and block themes.
 * Support Elementor Pro Theme Builder templates and popups.
 * Use the Elementor language switcher widget.
 
-### Astra
-- Translate header/footer builder content, buttons, social labels, account texts, mobile menu and copyright.
-- Translate blog, archive, search and related posts labels.
-- Automatically redirect internal button and account links to translated pages.
+**Some of the WordPress themes ShapeTranslate supports**
 
-### Kadence
-- Translate header/footer content, buttons, search, mobile menu and social labels.
-- Support language-specific social network URLs.
-- Translate post meta and related posts titles.
-- Automatically redirect internal header and mobile button links to translated pages.
+ShapeTranslate works with any theme, including:
 
-### Blocksy
-- Translate header/footer content, buttons, search, logo titles, tagline and copyright.
-- Translate blog, archive, hero, breadcrumb home text, cookie consent and related posts texts.
-- Support language-specific social network URLs.
-- Automatically redirect internal header button links to translated pages.
-
-### OceanWP
-- Translate top bar, header, footer, mobile menu, breadcrumb, search and blog texts.
-- Support language-specific social profile URLs.
-- Translate Customizer-selected header, footer, navigation and 404 templates, including child themes.
-
-### Neve
-- Translate header/footer builder content, buttons, custom HTML, copyright, menu, search and palette switch labels.
-- Translate blog, metadata and comment section texts.
-- Support child themes and automatically redirect internal button links to translated pages.
-
-### Hestia
-- Translate the front page sections: big title, section titles and subtitles, ribbon, contact area and pricing tables.
-- Translate slider, features, team, testimonials and clients bar items one by one.
-- Translate footer credits, blog read more text and scroll to top label.
-- Support child themes and automatically redirect internal button links to translated pages.
-
-### GeneratePress
-- Preserve page layout settings across translations, including sidebars, footer widgets, content width and title visibility.
-- Sync layout changes and page templates between original and translated pages, including the GP Premium Disable Elements settings.
+* Astra
+* Kadence
+* Blocksy
+* OceanWP
+* Neve
+* Hestia
+* GeneratePress
+* And many more
 
 **Header and footer builders**
 
@@ -376,7 +359,18 @@ Visit the [ShapeTranslate product page](https://shapetranslate.com/) to explore 
 
 == Changelog ==
 
+= 1.1.4 =
+* Improved: Fewer database queries per page.
+* Improved: Fewer object cache requests with Redis or Memcached.
+* New: Language-prefixed REST API URLs, such as `/fr/wp-json/`.
+* New: Translatable Links Manager date format.
+* Fix: Missing child category posts on parent category archives.
+* Fix: Wrong-language ElementsKit and Element Pack headers and footers with object cache.
+* Fix: LiteSpeed Cache purge of translated pages.
+
 = 1.1.3 =
+* New: Languages REST API: list, add, change, remove and order languages at `/wp-json/shapetranslate/v1/languages`.
+* New: Settings REST API: read and change ShapeTranslate settings at `/wp-json/shapetranslate/v1/settings`.
 * New: Hestia integration.
 * New: `shapetranslate_is_language()` checks whether the current page is in a given language, for language-based conditions in themes and snippets.
 
