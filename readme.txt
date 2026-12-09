@@ -4,7 +4,7 @@ Tags: multilingual, language, localization, translation, translate
 Requires at least: 6.4
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.1.4
+Stable tag: 1.1.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -358,6 +358,9 @@ Yes. Open the Advanced settings tab to export your ShapeTranslate configuration 
 Visit the [ShapeTranslate product page](https://shapetranslate.com/) to explore the demo and product details.
 
 == Changelog ==
+
+= 1.1.5 =
+* Improved: Default term and menu location settings are now shown per language in an easier, mobile-friendly layout.
 
 = 1.1.4 =
 * Improved: Fewer database queries per page.

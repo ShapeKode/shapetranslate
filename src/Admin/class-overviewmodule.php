@@ -464,6 +464,7 @@ final class OverviewModule implements ModuleInterface {
 					__( 'Elementor pages and Theme Builder templates', 'shapetranslate' )    => true,
 					__( 'Elementor header & footer add-ons', 'shapetranslate' )              => true,
 					__( 'Oxygen Builder 6: pages, templates and language switcher', 'shapetranslate' ) => true,
+					__( 'Brizy: pages, global blocks, popups, templates, menus and language switcher', 'shapetranslate' ) => true,
 					__( 'ACF / Secure Custom Fields (translate, copy, sync)', 'shapetranslate' ) => false,
 					__( 'Bricks Builder (layouts copied, not AI-translated)', 'shapetranslate' ) => false,
 				),

@@ -69,6 +69,7 @@ use ShapeTranslate\Integrations\GeneratePress\GeneratePressModule;
 use ShapeTranslate\Integrations\Blocksy\BlocksyModule;
 use ShapeTranslate\Integrations\OceanWP\OceanWPModule;
 use ShapeTranslate\Integrations\Oxygen\OxygenModule;
+use ShapeTranslate\Integrations\Brizy\BrizyModule;
 use ShapeTranslate\Integrations\Neve\NeveModule;
 use ShapeTranslate\Integrations\Hestia\HestiaModule;
 use ShapeTranslate\Integrations\JegKit\JegKitDashboard;
@@ -672,6 +673,7 @@ final class Plugin {
 
 			new ElementorWidgetModule(),
 			new OxygenModule( $this->post_translation_manager, $this->language_url_manager ),
+			new BrizyModule( $this->post_translation_manager, $this->term_translation_manager, $this->language_url_manager, $this->menu_language_manager, $this->language_switcher ),
 			new SyncModule(
 				$this->translation_synchronizer,
 				$this->post_translation_manager,

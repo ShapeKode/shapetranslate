@@ -73,9 +73,10 @@
  * `translateY` rather than a computed top, so the strip stays centred at any
  * height without anything having to know how tall it is.
  *
- * The physical properties are deliberate. A right-hand strip is a choice about
- * the screen, not about the text, so it stays on the right in a right-to-left
- * language instead of crossing over to meet the writing direction.
+ * The rules here are written for a left-to-right page. A right-to-left page
+ * mirrors them (see the end of this section), because every line of its text
+ * starts at the right edge, and a strip pinned there sits over the start of
+ * each line instead of over the ragged line ends.
  *
  * Each placement also sets the hover shift, because the direction a pill should
  * move when it is pointed at follows from the side it is pinned to: away from
@@ -142,6 +143,49 @@
 .admin-bar .shapetranslate-switcher--floating.shapetranslate-switcher--at-top-right,
 .admin-bar .shapetranslate-switcher--floating.shapetranslate-switcher--at-top-left {
 	top: calc( 1rem + 32px );
+}
+
+/*
+ * Right-to-left pages. Text there starts at the right edge, so the side named
+ * in the settings is read as the end of the line: "right" lands on the left
+ * and "left" on the right. A single site setting then leaves the strip over
+ * the ragged line ends in every language, never over where a line starts.
+ * `dir` comes from `language_attributes()` on the root element. The top and
+ * bottom offsets stay as they are, so only the side changes.
+ */
+
+[dir="rtl"] .shapetranslate-switcher--floating.shapetranslate-switcher--at-middle-right,
+[dir="rtl"] .shapetranslate-switcher--floating.shapetranslate-switcher--at-bottom-right,
+[dir="rtl"] .shapetranslate-switcher--floating.shapetranslate-switcher--at-top-right {
+	--shapetranslate-floating-shift: 6px;
+
+	right: auto;
+}
+
+[dir="rtl"] .shapetranslate-switcher--floating.shapetranslate-switcher--at-middle-left,
+[dir="rtl"] .shapetranslate-switcher--floating.shapetranslate-switcher--at-bottom-left,
+[dir="rtl"] .shapetranslate-switcher--floating.shapetranslate-switcher--at-top-left {
+	--shapetranslate-floating-shift: -6px;
+
+	left: auto;
+}
+
+[dir="rtl"] .shapetranslate-switcher--floating.shapetranslate-switcher--at-middle-right {
+	left: 0;
+}
+
+[dir="rtl"] .shapetranslate-switcher--floating.shapetranslate-switcher--at-middle-left {
+	right: 0;
+}
+
+[dir="rtl"] .shapetranslate-switcher--floating.shapetranslate-switcher--at-bottom-right,
+[dir="rtl"] .shapetranslate-switcher--floating.shapetranslate-switcher--at-top-right {
+	left: 1rem;
+}
+
+[dir="rtl"] .shapetranslate-switcher--floating.shapetranslate-switcher--at-bottom-left,
+[dir="rtl"] .shapetranslate-switcher--floating.shapetranslate-switcher--at-top-left {
+	right: 1rem;
 }
 
 /* End 2. Placement */
@@ -238,6 +282,25 @@
 	border-top-left-radius: 0;
 	border-bottom-left-radius: 0;
 	padding-left: 0.7rem;
+}
+
+/*
+ * On a right-to-left page the two middle strips swap sides (section 2), so
+ * the squared-off side swaps with them to stay against the screen edge.
+ */
+
+[dir="rtl"] .shapetranslate-switcher--floating.shapetranslate-switcher--at-middle-right .shapetranslate-switcher__link,
+[dir="rtl"] .shapetranslate-switcher--floating.shapetranslate-switcher--at-middle-right .shapetranslate-switcher__unavailable {
+	border-radius: 0 var( --shapetranslate-floating-radius ) var( --shapetranslate-floating-radius ) 0;
+	padding-right: 0.85rem;
+	padding-left: 0.7rem;
+}
+
+[dir="rtl"] .shapetranslate-switcher--floating.shapetranslate-switcher--at-middle-left .shapetranslate-switcher__link,
+[dir="rtl"] .shapetranslate-switcher--floating.shapetranslate-switcher--at-middle-left .shapetranslate-switcher__unavailable {
+	border-radius: var( --shapetranslate-floating-radius ) 0 0 var( --shapetranslate-floating-radius );
+	padding-right: 0.7rem;
+	padding-left: 0.85rem;
 }
 
 /* End 4. Vertical placements */

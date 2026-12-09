@@ -256,6 +256,23 @@ body.shapetranslate-is-dragging * {
 
 .shapetranslate-settings .form-table {
 	max-width: 960px;
+	table-layout: fixed;
+}
+
+.shapetranslate-settings .form-table > tbody > tr > th {
+	width: 240px;
+	min-width: 240px;
+}
+
+@media screen and (max-width: 782px) {
+	.shapetranslate-settings .form-table > tbody > tr > th {
+		width: auto;
+		min-width: 0;
+	}
+
+	.shapetranslate-settings .form-table {
+		table-layout: auto;
+	}
 }
 
 .shapetranslate-settings .notice.inline {
@@ -629,62 +646,64 @@ a.shapetranslate-wizard-step:focus-visible .shapetranslate-wizard-step__number {
 	max-width: 320px;
 }
 
-/*
- * The language matrices scroll inside their own container rather than as
- * `display: block` tables, so the table keeps real table layout and the cells
- * keep the padding `.widefat` gives them.
- */
-
-.shapetranslate-matrix-scroll {
-	margin-top: 12px;
-	overflow-x: auto;
-	border-radius: 4px;
-}
-
-.shapetranslate-matrix-scroll .shapetranslate-settings-table {
-	border-radius: 0;
-}
-
-.shapetranslate-menu-location-table th,
-.shapetranslate-menu-location-table td,
-.shapetranslate-default-term-table th,
-.shapetranslate-default-term-table td {
-	padding: 12px 14px;
-	min-width: 230px;
-}
-
-.shapetranslate-menu-location-table thead th,
-.shapetranslate-default-term-table thead th {
-	font-weight: 600;
-	white-space: nowrap;
-}
-
-/* The first column labels the row, so it stays narrow and never wraps. */
-
-.shapetranslate-menu-location-table th[scope="row"],
-.shapetranslate-menu-location-table thead th:first-child,
-.shapetranslate-default-term-table th[scope="row"],
-.shapetranslate-default-term-table thead th:first-child {
-	min-width: 0;
-	width: 1%;
-	white-space: nowrap;
-}
-
-.shapetranslate-default-term-table th[scope="row"] code {
-	margin-inline-start: 4px;
-	font-size: 11px;
-}
-
 .shapetranslate-matrix-label {
 	font-weight: 600;
 }
 
-/* Wide enough for the placeholder option, which is the longest label here. */
+/*
+ * Theme locations and default terms: one box per location or taxonomy, its
+ * languages wrapping into as many columns as fit, so any number of languages stays inside the page.
+ */
 
-.shapetranslate-menu-location-table select,
-.shapetranslate-default-term-table select {
+.shapetranslate-language-grid {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin-top: 12px;
+}
+
+.shapetranslate-language-grid__group {
+	min-width: 0;
+	margin: 0;
+	padding: 14px 16px 16px;
+	border: 1px solid #c3c4c7;
+	border-radius: 4px;
+	background: #fff;
+}
+
+.shapetranslate-language-grid__legend {
+	float: left;
 	width: 100%;
-	min-width: 200px;
+	margin: 0 0 12px;
+	padding: 0;
+}
+
+.shapetranslate-language-grid__legend code {
+	margin-inline-start: 4px;
+	font-size: 11px;
+}
+
+.shapetranslate-language-grid__grid {
+	clear: both;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+	gap: 12px 16px;
+}
+
+.shapetranslate-language-grid__field {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.shapetranslate-language-grid__language {
+	font-weight: 600;
+}
+
+.shapetranslate-language-grid__field select {
+	width: 100%;
+	min-width: 0;
 	max-width: 100%;
 }
 
@@ -1665,16 +1684,6 @@ a.shapetranslate-dashboard-state:focus {
 	.shapetranslate-wizard-progress .shapetranslate-wizard-step__number {
 		width: 26px;
 		height: 26px;
-	}
-}
-
-@media screen and ( max-width: 782px ) {
-	.shapetranslate-menu-location-table th,
-	.shapetranslate-menu-location-table td,
-	.shapetranslate-default-term-table th,
-	.shapetranslate-default-term-table td {
-		padding: 10px;
-		min-width: 200px;
 	}
 }
 
