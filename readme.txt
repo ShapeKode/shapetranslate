@@ -2,9 +2,9 @@
 Contributors: shapekode22
 Tags: multilingual, language, localization, translation, translate
 Requires at least: 6.4
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.1.5
+Stable tag: 1.1.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -199,6 +199,11 @@ ShapeTranslate supports classic WordPress themes and block themes.
 * Support Elementor Pro Theme Builder templates and popups.
 * Use the Elementor language switcher widget.
 
+**Brizy**
+
+* Translate Brizy pages, global blocks, popups and templates, each with its own design per language.
+* Add a language switcher in the Brizy editor with its Translation element.
+
 **Some of the WordPress themes ShapeTranslate supports**
 
 ShapeTranslate works with any theme, including:
@@ -358,6 +363,11 @@ Yes. Open the Advanced settings tab to export your ShapeTranslate configuration 
 Visit the [ShapeTranslate product page](https://shapetranslate.com/) to explore the demo and product details.
 
 == Changelog ==
+
+= 1.1.6 =
+* New: Brizy page builder integration.
+* New: Language switcher and menus per language in Brizy.
+* Improved: Floating switcher position on RTL pages.
 
 = 1.1.5 =
 * Improved: Default term and menu location settings are now shown per language in an easier, mobile-friendly layout.

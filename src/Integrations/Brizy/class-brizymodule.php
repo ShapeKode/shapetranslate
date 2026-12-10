@@ -1048,6 +1048,10 @@ final class BrizyModule implements ModuleInterface {
 	/**
 	 * Finds the global block that carries an identifier.
 	 *
+	 * The newest block wins. Identifiers are compared here rather than in the
+	 * query, as the meta table has no index on its values; the blocks' meta is
+	 * read in one go, and the language choice and Brizy need it anyway.
+	 *
 	 * @param string $uid Brizy identifier.
 	 * @return int Post ID, or zero.
 	 */
@@ -1056,19 +1060,27 @@ final class BrizyModule implements ModuleInterface {
 			array(
 				'post_type'                           => BrizyData::GLOBAL_BLOCK_POST_TYPE,
 				'post_status'                         => 'any',
-				'numberposts'                         => 1,
+				'numberposts'                         => -1,
 				'orderby'                             => 'ID',
 				'order'                               => 'DESC',
 				'fields'                              => 'ids',
-				'meta_key'                            => BrizyData::UID_META_KEY,
-				'meta_value'                          => $uid,
 				'no_found_rows'                       => true,
 				'shapetranslate_skip_language_filter' => true,
 				self::INTERNAL_QUERY_VAR              => true,
 			)
 		);
 
-		return empty( $ids ) ? 0 : absint( $ids[0] );
+		$ids = array_map( 'absint', $ids );
+
+		update_postmeta_cache( $ids );
+
+		foreach ( $ids as $post_id ) {
+			if ( in_array( (string) $uid, get_post_meta( $post_id, BrizyData::UID_META_KEY, false ), true ) ) {
+				return $post_id;
+			}
+		}
+
+		return 0;
 	}
 
 	/**
