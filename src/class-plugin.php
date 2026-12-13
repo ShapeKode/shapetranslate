@@ -72,6 +72,7 @@ use ShapeTranslate\Integrations\Oxygen\OxygenModule;
 use ShapeTranslate\Integrations\Brizy\BrizyModule;
 use ShapeTranslate\Integrations\Neve\NeveModule;
 use ShapeTranslate\Integrations\Hestia\HestiaModule;
+use ShapeTranslate\Integrations\Woodmart\WoodmartModule;
 use ShapeTranslate\Integrations\JegKit\JegKitDashboard;
 use ShapeTranslate\Integrations\JegKit\JegKitModule;
 use ShapeTranslate\Integrations\JegKit\JegKitTemplates;
@@ -661,6 +662,9 @@ final class Plugin {
 
 			// Does nothing unless Hestia is the active theme.
 			new HestiaModule( $this->language_url_manager, $this->string_manager ),
+
+			// Does nothing unless WoodMart is the active theme.
+			new WoodmartModule( $this->post_translation_manager, $this->term_translation_manager, $this->language_url_manager, $option_strings, $this->menu_language_manager, $this->language_switcher ),
 
 			new SiteEditorModule( $template_parts, $this->language_url_manager ),
 			new TemplateResolver( $templates, $this->language_url_manager ),
